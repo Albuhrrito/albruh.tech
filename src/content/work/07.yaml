@@ -1,0 +1,14 @@
+order: 7
+title: "Multi-Camera Detection Demo: Unreal Engine Desktop App"
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W07
+summary: Ported a multi-camera detection web demo to a standalone Unreal Engine desktop app, about 60% smaller.
+body:
+  - >-
+    I ported a multi-camera detection web demo to a standalone Unreal Engine desktop app set in a high-fidelity
+    3D environment. I kept the original logic and interface, removed features outside the core demo, and
+    delivered a package that runs without Unreal installed.
+  - >-
+    I also cut its size by about 60% and lowered its graphics memory use.
+stack: [Unreal Engine, Packaging, Optimization]

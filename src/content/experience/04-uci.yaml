@@ -1,0 +1,9 @@
+order: 4
+org: University of California, Irvine
+axisLabel: UC Irvine
+role: B.S. Software Engineering
+place: Irvine, CA
+kind: education
+start: "2023-09"
+end: "2025-12"
+summary: Coursework in software testing and CI/CD, database design, data structures and algorithms, object-oriented programming and discrete math.

@@ -1,0 +1,12 @@
+order: 4
+title: Cybersecurity Research Testbed (Defense Research)
+tier: cui
+label: "CUI program · public summary only"
+specimen: W04
+summary: Built and expanded a lab testbed for cybersecurity research, from a single virtual machine to a multi-device network.
+body:
+  - >-
+    I built and expanded a lab testbed that supports cybersecurity research, growing it from a single virtual
+    machine to a multi-device network that includes IoT hardware. I was also the team's technical expert on the
+    testbed's tools in program meetings.
+stack: [Virtualization, Networking, IoT hardware]

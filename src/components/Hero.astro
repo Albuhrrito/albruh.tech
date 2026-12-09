@@ -1,0 +1,293 @@
+---
+import { Image } from 'astro:assets';
+import bustPhoto from '~/assets/portrait/bust-photo.jpg';
+---
+
+<section class="hero" id="top" data-track aria-labelledby="hero-title">
+  <div class="hero__sticky" data-sticky>
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="mono hero__id">Albert Youssef · AI Software Engineer · Irvine, California</p>
+        <h1 id="hero-title" class="display hero__title">
+          Albert Youssef builds AI software that turns plain English into <em>working</em> code.
+        </h1>
+        <p class="lead hero__lead">
+          I'm an AI software engineer. I build LLM pipelines, multi-agent systems and the developer tools around them,
+          mostly in Python, TypeScript and C++. I also do machine learning research at UC Irvine.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--solid" href="#work" data-magnetic>See the work <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href="#contact" data-magnetic>Get in touch <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <figure class="plate hero__plate">
+        <div class="plate__frame">
+          <div class="slot hero__slot" data-gl="bust">
+            <Image
+              src={bustPhoto}
+              alt="Albert Youssef, smiling, arms crossed, in front of green trees with yellow flowers."
+              widths={[480, 720, 960, 1200]}
+              sizes="(min-width: 981px) 36vw, 88vw"
+              loading="eager"
+              class="hero__photo"
+            />
+            <img class="slot__poster hero__poster" src="/gl/poster-224.png" width="224" height="280" alt="" aria-hidden="true" fetchpriority="high" />
+          </div>
+        </div>
+        <figcaption>
+          <span>Plate 1 · The author</span>
+          <span>Fujifilm X-T5 · 85 mm</span>
+          <span class="hero__readout">Key light: <span data-light-readout aria-hidden="true">you</span></span>
+        </figcaption>
+        <p class="hero__pull mono" aria-hidden="true">Same photo, minus the dither.</p>
+      </figure>
+
+      <ol class="hero__notes mono" aria-label="Notes on the figure">
+        <li><span class="n">01</span> A 3D relief built from one photo and a depth model</li>
+        <li><span class="n">02</span> Your cursor is the light. Move it around</li>
+        <li><span class="n">03</span> Click the face to send a depth contour across it</li>
+      </ol>
+    </div>
+    <a class="hero__scroll mono" href="#about" aria-label="Scroll to About">
+      <span class="hero__scroll-rail" aria-hidden="true"><i></i></span>
+      <span>Scroll</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 260vh;
+  }
+  .hero__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 640px;
+    display: flex;
+    align-items: center;
+    overflow: clip;
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.32fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    padding-top: var(--nav-h);
+  }
+  .hero__id {
+    color: var(--lime);
+    margin-bottom: 1.6rem;
+  }
+  .hero__title {
+    font-size: clamp(2.6rem, min(6.4vw, 10.5vh), 6.6rem);
+    max-width: 13ch;
+    text-wrap: balance;
+  }
+  .hero__lead {
+    margin-top: 1.8rem;
+    color: var(--cream-dim);
+    max-width: 50ch;
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+  .hero__plate {
+    max-width: min(520px, calc((100vh - var(--nav-h) - 7rem) * 0.8));
+    width: 100%;
+    justify-self: center;
+  }
+  .hero__slot {
+    aspect-ratio: 4 / 5;
+  }
+  .hero__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: clamp(0, calc((var(--p, 0) - 0.76) * 12), 1);
+  }
+  /* without the live canvas, the poster crossfades into the photograph */
+  .hero__poster {
+    opacity: calc(1 - clamp(0, calc((var(--p, 0) - 0.72) * 8), 1));
+  }
+  .hero__readout {
+    color: var(--lime);
+  }
+  .hero__pull {
+    margin: 0.8rem 0 0;
+    color: var(--cream);
+    opacity: clamp(0, calc((var(--p, 0) - 0.82) * 10), 1);
+  }
+  .hero__notes {
+    opacity: calc(1 - clamp(0, calc((var(--p, 0) - 0.4) * 6), 1));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.4rem;
+    align-self: center;
+    color: var(--cream-dim);
+    font-size: 0.64rem;
+    border-left: 1px solid var(--hair-soft);
+    padding-left: 1rem;
+  }
+  .hero__notes .n {
+    display: block;
+    color: var(--lime);
+    margin-bottom: 0.2rem;
+  }
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.4rem;
+    transform: translateX(-50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: var(--cream-dim);
+    font-size: 0.62rem;
+    opacity: calc(1 - var(--p, 0) * 6);
+  }
+  .hero__scroll:focus-visible {
+    opacity: 1;
+  }
+  .hero__scroll:hover,
+  .hero__scroll:focus-visible {
+    color: var(--lime);
+  }
+  /* a hairline with one lime grain falling down it */
+  .hero__scroll-rail {
+    position: relative;
+    width: 1px;
+    height: 34px;
+    background: var(--hair-soft);
+    overflow: hidden;
+  }
+  .hero__scroll-rail i {
+    position: absolute;
+    left: -1px;
+    top: 0;
+    width: 3px;
+    height: 7px;
+    background: var(--lime);
+    animation: hero-fall 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  @keyframes hero-fall {
+    0% { transform: translateY(-8px); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(34px); opacity: 0; }
+  }
+  :global(html.motion-off) .hero__scroll-rail i {
+    animation: none;
+    transform: translateY(13px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:not(.motion-forced)) .hero__scroll-rail i {
+      animation: none;
+      transform: translateY(13px);
+    }
+  }
+  /* short laptop screens: tuck the cue into the right margin, clear of the buttons */
+  @media (min-width: 981px) and (max-height: 760px) {
+    .hero__scroll {
+      left: auto;
+      right: calc((100vw - var(--page)) / 2);
+      transform: none;
+      bottom: 1rem;
+    }
+    .hero__scroll-rail {
+      height: 24px;
+    }
+    .hero__lead {
+      margin-top: 1.2rem;
+    }
+  }
+  @media (max-width: 1180px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+    .hero__notes {
+      display: none;
+    }
+  }
+  /* phones and tablets: the pinned box fits the viewport so the reveal happens in view */
+  @media (max-width: 980px) {
+    .hero {
+      height: 230svh;
+    }
+    .hero__sticky {
+      height: 100svh;
+      min-height: 0;
+      align-items: flex-start;
+    }
+    .hero__grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding-top: calc(var(--nav-h) + 0.5rem);
+    }
+    .hero__plate {
+      max-width: min(400px, calc((100svh - var(--nav-h)) * 0.4), calc((100svh - var(--nav-h) - 24rem) * 0.8));
+      grid-row: 1;
+    }
+    .hero__plate figcaption {
+      margin-top: 0.6rem;
+    }
+    .hero__readout,
+    .hero__lead {
+      display: none;
+    }
+    .hero__id {
+      margin-bottom: 0.6rem;
+    }
+    .hero__title {
+      font-size: clamp(1.75rem, min(9.6vw, 4.6svh), 3.4rem);
+    }
+    .hero__cta {
+      margin-top: 1rem;
+    }
+    .hero__cta .btn {
+      padding: 0.7em 1.1em;
+    }
+    /* phones: a vertical cue in the right margin beside the portrait, clear of the buttons */
+    .hero__scroll {
+      left: auto;
+      right: 0.55rem;
+      bottom: auto;
+      top: calc(var(--nav-h) + 22svh);
+      transform: none;
+    }
+    .hero__scroll > span:last-child {
+      writing-mode: vertical-rl;
+      letter-spacing: 0.18em;
+    }
+    .hero__scroll-rail {
+      height: 28px;
+    }
+  }
+  /* short phones: drop the decorative pull line so the title and buttons fit inside the pinned box */
+  @media (max-width: 980px) and (max-height: 760px) {
+    .hero__pull {
+      display: none;
+    }
+  }
+  :global(html.motion-off) .hero,
+  :global(html:not(.js)) .hero {
+    height: auto;
+  }
+  :global(html.motion-off) .hero__sticky,
+  :global(html:not(.js)) .hero__sticky {
+    position: relative;
+    height: auto;
+    padding-block: 2rem 4rem;
+  }
+</style>

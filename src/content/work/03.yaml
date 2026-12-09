@@ -1,0 +1,15 @@
+order: 3
+title: AI-Driven Mission Planning Research (Defense Research)
+tier: cui
+label: "CUI program · public summary only"
+specimen: W03
+summary: Helped design an AI reasoning engine that learns from past outcomes to recommend and rank courses of action against competing goals.
+body:
+  - >-
+    On a defense research effort, I helped design an AI reasoning engine that learns from past outcomes to
+    recommend and rank courses of action against several competing goals. The work combined causal graph
+    modeling, hyperdimensional computing, probabilistic belief updating and multi-objective optimization.
+  - >-
+    I helped shape the architecture, briefed the technical approach to program leadership, and coordinated with
+    data and end-user partners.
+stack: [Causal graphs, Hyperdimensional computing, Belief updating, Multi-objective optimization]

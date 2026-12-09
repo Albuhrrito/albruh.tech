@@ -1,0 +1,110 @@
+---
+import type { ImageMetadata } from 'astro';
+import Develop from './Develop.astro';
+import photos from '~/data/photos.json';
+import { SITE } from '~/data/site';
+
+type Photo = { file: string; category: string; camera?: string; lens?: string; focal?: string; aperture?: string; shutter?: string; iso?: string | number; alt: string };
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*.{webp,jpg,jpeg,png}', { eager: true });
+const list = (photos as Photo[])
+  .map((p) => ({ ...p, img: files[`/src/assets/photos/${p.file}`]?.default }))
+  .filter((p) => p.img);
+---
+
+<section class="section photo" id="photography" aria-labelledby="photo-title">
+  <div class="wrap">
+    <header class="section-head mono">
+      <span class="num">06</span><span class="name" id="photo-title">Photography</span><span class="folio">Off the clock</span>
+    </header>
+    <div class="photo__head">
+      <h2 class="display photo__title" data-split>I also take <em>pictures.</em></h2>
+      <div class="photo__site">
+        <p class="mono photo__kicker">Website I built · photograbert.com</p>
+        <p>
+          photograbert.com is my photo portfolio, and I built the site too: seven galleries, a lightbox with zoom and the
+          camera settings for every shot, plus light and dark themes. It's Angular 19, prerendered, with a Python pipeline
+          that makes the responsive sizes and blur placeholders.
+        </p>
+        <p class="photo__credit">
+          <span class="tag">Exposed</span> Every photo on photograbert.com, and every image tagged <em>exposed</em> here, is
+          one I took.
+        </p>
+        <a class="btn" href={SITE.photography} target="_blank" rel="noopener noreferrer" data-magnetic>Visit photograbert.com <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+  {
+    list.length > 0 && (
+      <ol class="photo__strip" aria-label="Selected photographs">
+        {list.map((p) => (
+          <li class="photo__item">
+            <figure class="plate">
+              <div class="plate__frame">
+                <Develop src={p.img!} alt={p.alt} sizes="(min-width: 981px) 30vw, 78vw" widths={[480, 800, 1200]} ratio={`${p.img!.width} / ${p.img!.height}`} />
+              </div>
+              <figcaption>
+                <span class="tag">Exposed</span>
+                <span>{[p.camera, p.lens].filter(Boolean).join(' · ')}</span>
+                <span>{[p.focal, p.aperture, p.shutter, p.iso ? `ISO ${p.iso}` : ''].filter(Boolean).join(' · ')}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>
+
+<style>
+  .photo__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 5rem;
+    align-items: end;
+    margin-bottom: 3rem;
+  }
+  .photo__title {
+    font-size: clamp(2.4rem, 5vw, 4.6rem);
+  }
+  .photo__site {
+    color: var(--cream-dim);
+  }
+  .photo__kicker {
+    color: var(--lime);
+  }
+  .photo__credit {
+    color: var(--cream);
+  }
+  .photo__strip {
+    list-style: none;
+    margin: 0;
+    padding: 0 calc((100vw - var(--page)) / 2) 1rem;
+    display: flex;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: calc((100vw - var(--page)) / 2);
+    scrollbar-width: thin;
+    scrollbar-color: var(--lime) transparent;
+    align-items: flex-start;
+  }
+  .photo__item {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .photo__item :global(.develop) {
+    height: clamp(260px, 30vw, 440px);
+    width: auto;
+  }
+  .photo__item figcaption {
+    max-width: 30ch;
+  }
+  @media (max-width: 980px) {
+    .photo__head {
+      grid-template-columns: 1fr;
+    }
+    .photo__item :global(.develop) {
+      height: 56vh;
+    }
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import about from '~/assets/portrait/about.jpg';
+import { SITE } from '~/data/site';
+const toolkit = [
+  'Python', 'C++', 'C#', 'TypeScript', 'Java', 'React', 'Angular', 'FastAPI', 'Node.js',
+  'LangChain · LangGraph · LangSmith', 'Claude Code', 'Claude & OpenAI APIs',
+  'Unreal Engine 5', 'Unity', 'Godot', 'Blender', 'WebGL', 'Docker', 'Linux', 'Git', 'Cloudflare', 'Adobe CC',
+];
+---
+
+<section class="section about" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <header class="section-head mono">
+      <span class="num">01</span><span class="name">About</span><span class="folio">Who I am</span>
+    </header>
+    <div class="about__grid">
+      <figure class="plate about__plate" data-reveal>
+        <div class="plate__frame">
+          <Image src={about} alt="Albert Youssef standing with arms crossed, smiling, on a campus plaza under trees." widths={[400, 640, 900]} sizes="(min-width: 981px) 30vw, 88vw" class="about__img" />
+        </div>
+        <figcaption><span>Plate 2 · Full frame</span><span>Fujifilm X-T5 · 85 mm · f/2.8</span></figcaption>
+      </figure>
+      <div class="about__text">
+        <h2 id="about-title" class="display about__title" data-split>
+          I like building the AI tools that take the <em>busywork</em> out of engineering.
+        </h2>
+        <div class="about__cols">
+          <p>
+            I'm an AI software engineer in Irvine, California. Day to day that means LLM pipelines, FastAPI services, agent
+            workflows and Unreal Engine tooling, where you describe what you want in a sentence and get a working prototype
+            back. Most of it exists so nobody has to do the same manual setup twice.
+          </p>
+          <p>
+            Before that I was the lead founding AI developer at Level-1: you describe a game and a team of agents writes the
+            whole thing in Godot. I finished my B.S. in Software Engineering at UC Irvine in December 2025, and I still do
+            research there at BIASLab. Outside of work: Eagle Scout, eight years of building and fixing computers, and I speak
+            English and Arabic.
+          </p>
+        </div>
+        <p class="mono about__label">Toolkit</p>
+        <ul class="chips">{toolkit.map((t) => <li>{t}</li>)}</ul>
+        <div class="about__cta">
+          <a class="btn btn--solid" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload data-magnetic>Resume <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="btn" href="#contact" data-magnetic>Get in touch <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .about__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+  .about__title {
+    font-size: clamp(2rem, 4vw, 3.6rem);
+    max-width: 18ch;
+    margin-bottom: 2rem;
+  }
+  .about__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2.5rem;
+    color: var(--cream-dim);
+    margin-bottom: 2rem;
+  }
+  .about__label {
+    color: var(--lime);
+    margin-bottom: 0.8rem;
+  }
+  .about__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2.2rem;
+  }
+  @media (max-width: 980px) {
+    .about__grid,
+    .about__cols {
+      grid-template-columns: 1fr;
+    }
+    .about__plate {
+      max-width: 420px;
+    }
+  }
+</style>

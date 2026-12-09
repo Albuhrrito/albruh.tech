@@ -1,0 +1,14 @@
+order: 5
+title: ISR Simulation Platform (Unreal Engine)
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W05
+summary: Co-develops a physics-based Unreal Engine 5 simulator covering multiple terrain and site types, aircraft, sensors and weather.
+body:
+  - >-
+    I co-develop a physics-based Unreal Engine 5 simulator for airborne ISR missions. It covers multiple terrain
+    and site types, aircraft, sensors and weather conditions.
+  - >-
+    My work includes Windows builds, cross-platform handoff to a macOS teammate, and an integration bridge for
+    outside tools.
+stack: [Unreal Engine 5, C++, Windows builds, Integration bridge]

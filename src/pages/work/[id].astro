@@ -1,0 +1,140 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Tier from '~/components/Tier.astro';
+import { WORK_TITLES } from '~/data/site';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  if (work.length !== WORK_TITLES.length) throw new Error(`expected ${WORK_TITLES.length} work entries, found ${work.length}`);
+  work.forEach((w, i) => {
+    if (w.data.order !== i + 1 || w.data.title !== WORK_TITLES[i]) throw new Error(`work entry ${w.id} out of catalog order`);
+  });
+  return work.map((entry, i) => ({
+    params: { id: String(entry.data.order).padStart(2, '0') },
+    props: { entry, prev: work[i - 1] ?? null, next: work[i + 1] ?? null },
+  }));
+}
+interface Props {
+  entry: CollectionEntry<'work'>;
+  prev: CollectionEntry<'work'> | null;
+  next: CollectionEntry<'work'> | null;
+}
+const { entry, prev, next } = Astro.props;
+const w = entry.data;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title={`Work ${pad(w.order)}`} description="A case study from Albert Youssef's portfolio." noindex>
+  <article class="case">
+    <div class="wrap case__grid">
+      <div class="case__dock">
+        <figure class="plate">
+          <div class="plate__frame">
+            <div class="slot case__slot" data-gl="specimen" data-specimen={w.specimen}>
+              <img class="slot__poster" src={`/gl/specimens/${w.specimen}.png`} alt="" width="800" height="640" />
+            </div>
+          </div>
+          <figcaption>
+            <span class="tag" data-kind="illustrative">Illustrative · generated</span>
+            <span>Abstract illustration · not the system</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="case__text">
+        <p class="mono case__crumb"><a href="/#work">Work</a> / <span data-scramble>{pad(w.order)}</span> of 11</p>
+        <h1 class="display case__title" data-split>{w.title}</h1>
+        <Tier tier={w.tier} label={w.label} />
+        <p class="lead case__sum">{w.summary}</p>
+        {w.body.map((p) => <p class="case__p">{p}</p>)}
+        <dl class="case__details">
+          <div><dt class="mono">Stack</dt><dd><ul class="chips">{w.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+          <div><dt class="mono">Visual</dt><dd class="muted">Generated abstraction. Real screenshots of this work are not published.</dd></div>
+        </dl>
+        <nav class="case__nav" aria-label="More work">
+          {prev ? <a href={`/work/${pad(prev.data.order)}/`} class="mono">← {pad(prev.data.order)} · {prev.data.title}</a> : <span />}
+          {next && <a href={`/work/${pad(next.data.order)}/`} class="mono case__next">{pad(next.data.order)} · {next.data.title} →</a>}
+        </nav>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case {
+    padding-block: calc(var(--nav-h) + 3rem) 6rem;
+  }
+  .case__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .case__dock {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+  }
+  .case__slot {
+    aspect-ratio: 5 / 4;
+  }
+  .case__crumb {
+    color: var(--lime);
+    margin-bottom: 1.4rem;
+  }
+  .case__crumb a {
+    color: var(--lime);
+  }
+  .case__title {
+    font-size: clamp(2.3rem, 4.6vw, 4.4rem);
+    margin-bottom: 1.4rem;
+    text-wrap: balance;
+  }
+  .case__sum {
+    margin-block: 1.6rem 1.4rem;
+  }
+  .case__p {
+    color: var(--cream-dim);
+    max-width: 62ch;
+  }
+  .case__details {
+    margin: 2.4rem 0;
+    border-top: 1px solid var(--hair-soft);
+  }
+  .case__details div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--hair-soft);
+  }
+  .case__details dt {
+    color: var(--cream-dim);
+    padding-top: 0.3rem;
+  }
+  .case__details dd {
+    margin: 0;
+  }
+  .case__nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .case__nav a {
+    text-decoration: none;
+    max-width: 48%;
+  }
+  .case__next {
+    text-align: right;
+    margin-left: auto;
+  }
+  @media (max-width: 980px) {
+    .case__grid {
+      grid-template-columns: 1fr;
+    }
+    .case__dock {
+      position: relative;
+      top: 0;
+    }
+  }
+</style>

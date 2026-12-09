@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import Develop from './Develop.astro';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="section projects" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <header class="section-head mono">
+      <span class="num">05</span><h2 class="name" id="projects-title">Projects</h2><span class="folio">Startup, personal and team work</span>
+    </header>
+    <p class="display projects__intro" data-split>These ones I can <em>actually show you.</em></p>
+    <ol class="projects__grid">
+      {
+        projects.map((p, i) => (
+          <li class:list={['pcard', i < 2 && 'pcard--wide']} data-reveal>
+            <a href={`/projects/${p.id}/`} class="pcard__link">
+              <figure class="plate pcard__plate">
+                <div class="plate__frame">
+                  {p.data.cover ? (
+                    <Develop src={p.data.cover.src} alt={p.data.cover.alt} sizes="(min-width: 981px) 45vw, 92vw" ratio="16 / 10" />
+                  ) : (
+                    <div class="slot pcard__slot" data-gl="specimen" data-specimen={p.data.specimen}>
+                      <img class="slot__poster" src={`/gl/specimens/${p.data.specimen}.png`} alt="" width="800" height="640" loading="lazy" />
+                    </div>
+                  )}
+                </div>
+                <figcaption>
+                  {p.data.cover ? <span class="tag">Captured</span> : <span class="tag" data-kind="illustrative">Illustrative · generated</span>}
+                  <span>{p.data.year}</span>
+                  <span>{p.data.kind}</span>
+                </figcaption>
+              </figure>
+              <div class="pcard__text">
+                <p class="mono pcard__kicker">{p.data.kicker}</p>
+                <h3 class="display pcard__title">
+                  {p.data.title} <span class="arrow" aria-hidden="true">→</span>
+                </h3>
+                <p class="pcard__sum">{p.data.summary}</p>
+                <ul class="chips">{p.data.stack.slice(0, 6).map((s) => <li>{s}</li>)}</ul>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .projects__intro {
+    font-size: clamp(2rem, 4.4vw, 4rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .projects__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .pcard__link {
+    display: grid;
+    gap: 1.2rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pcard__slot {
+    aspect-ratio: 16 / 10;
+    background: rgba(17, 36, 26, 0.45);
+  }
+  .pcard__plate :global(.develop) {
+    transition: transform 0.8s var(--ease-out);
+  }
+  .pcard__link:hover :global(.develop),
+  .pcard__link:focus-visible :global(.develop) {
+    transform: scale(1.015);
+  }
+  .pcard__link:hover :global(.develop__twin),
+  .pcard__link:focus-visible :global(.develop__twin) {
+    opacity: 0;
+  }
+  .pcard__kicker {
+    color: var(--lime);
+    margin-bottom: 0.4rem;
+  }
+  .pcard__title {
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+    margin-bottom: 0.6rem;
+  }
+  .pcard__link:hover .pcard__title {
+    color: var(--lime);
+  }
+  .pcard__sum {
+    color: var(--cream-dim);
+    max-width: 56ch;
+  }
+  @media (max-width: 980px) {
+    .projects__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

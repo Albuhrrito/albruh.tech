@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node tools/gate/gate.mjs pre-push

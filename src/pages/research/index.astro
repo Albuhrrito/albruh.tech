@@ -1,0 +1,16 @@
+---
+import Base from '~/layouts/Base.astro';
+import Research from '~/components/Research.astro';
+---
+
+<Base title="Research" description="Hyperdimensional computing research at UC Irvine's BIASLab, with a live demonstration.">
+  <div class="research-page">
+    <Research standalone />
+  </div>
+</Base>
+
+<style>
+  .research-page {
+    padding-top: var(--nav-h);
+  }
+</style>

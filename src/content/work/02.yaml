@@ -1,0 +1,14 @@
+order: 2
+title: Automated Model Generation Pipeline (Federal Research Program)
+tier: cui
+label: "CUI program · public summary only"
+specimen: W02
+summary: Owned integration and testing of a containerized pipeline that builds simulation models automatically, with no manual steps.
+body:
+  - >-
+    For a program evaluation milestone, I owned the integration and testing of a containerized pipeline that
+    builds simulation models automatically and packages them with all required metadata, with no manual steps.
+  - >-
+    I wrote the deployment runbook, reproduced the full workflow locally, including integrity, failure-recovery
+    and restart testing, and reviewed the documentation for accuracy before submission.
+stack: [Containers, Pipeline integration, Testing, Runbooks]

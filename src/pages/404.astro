@@ -1,0 +1,31 @@
+---
+import Base from '~/layouts/Base.astro';
+---
+
+<Base title="Not found" noindex canonical={false}>
+  <section class="nf wrap">
+    <p class="mono nf__k">Plate missing</p>
+    <h1 class="display nf__t">This page doesn't <em>exist.</em></h1>
+    <a class="btn" href="/">Back to the start <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 80vh;
+    display: grid;
+    align-content: center;
+    gap: 1.6rem;
+    padding-top: var(--nav-h);
+  }
+  .nf .btn {
+    justify-self: start;
+  }
+  .nf__k {
+    color: var(--lime);
+  }
+  .nf__t {
+    font-size: clamp(3rem, 9vw, 8rem);
+    max-width: 14ch;
+  }
+</style>

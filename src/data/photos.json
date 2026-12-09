@@ -1,0 +1,101 @@
+[
+  {
+    "file": "photo-01-aesthetics.webp",
+    "category": "aesthetics",
+    "camera": "NIKON D5100",
+    "lens": "TAMRON SP 35mm F1.8 Di VC USD F012N",
+    "focal": "35mm",
+    "aperture": "f/16",
+    "shutter": "1/80s",
+    "iso": "1250",
+    "alt": "Two sandcastles on a beach at golden hour, with a rocky headland and the ocean behind."
+  },
+  {
+    "file": "photo-02-street.webp",
+    "category": "street",
+    "camera": "X-T5",
+    "lens": "17-70mm F/2.8 DiIII-A VC RXD B070X",
+    "focal": "17mm",
+    "aperture": "f/2.8",
+    "shutter": "1/300s",
+    "iso": "125",
+    "alt": "Wide city avenue lined with glass towers, converging toward a pale dusk sky."
+  },
+  {
+    "file": "photo-04-products.webp",
+    "category": "products",
+    "camera": "X-T5",
+    "lens": "17-70mm F/2.8 DiIII-A VC RXD B070X",
+    "focal": "50mm",
+    "aperture": "f/2.8",
+    "shutter": "1/75s",
+    "iso": "1250",
+    "alt": "Rows of numbered fragrance bottles with gold caps and glass funnels on warmly lit shelves."
+  },
+  {
+    "file": "photo-05-street.webp",
+    "category": "street",
+    "camera": "NIKON D5100",
+    "lens": "TAMRON AF 18-200mm F3.5-6.3 XR Di II LD Aspherical IF Macro A14NII",
+    "focal": "200mm",
+    "aperture": "f/10",
+    "shutter": "1/320s",
+    "iso": "200",
+    "alt": "Suspension bridge tower and cables fading into heavy fog, with a lone sailboat on the water below."
+  },
+  {
+    "file": "photo-06-aesthetics.webp",
+    "category": "aesthetics",
+    "camera": "X-T5",
+    "lens": "17-70mm F/2.8 DiIII-A VC RXD B070X",
+    "focal": "70mm",
+    "aperture": "f/2.8",
+    "shutter": "1/90s",
+    "iso": "125",
+    "alt": "Close-up of a round car headlight with an iridescent rainbow sheen on the lens."
+  },
+  {
+    "file": "photo-07-aesthetics.webp",
+    "category": "aesthetics",
+    "camera": "NIKON D5100",
+    "lens": "18.0-55.0 mm f/3.5-5.6",
+    "focal": "55mm",
+    "aperture": "f/8",
+    "shutter": "1/60s",
+    "iso": "400",
+    "alt": "Orange and pink hibiscus flower in full bloom against dark green leaves."
+  },
+  {
+    "file": "photo-08-street.webp",
+    "category": "street",
+    "camera": "X-T5",
+    "lens": "17-70mm F/2.8 DiIII-A VC RXD B070X",
+    "focal": "70mm",
+    "aperture": "f/2.8",
+    "shutter": "1/104s",
+    "iso": "640",
+    "alt": "Overhead view of a helmeted rider on a red, white and blue sport motorcycle crossing lane markings, with motion blur."
+  },
+  {
+    "file": "photo-09-products.webp",
+    "category": "products",
+    "camera": "X-T5",
+    "lens": "17-70mm F/2.8 DiIII-A VC RXD B070X",
+    "focal": "31mm",
+    "aperture": "f/2.8",
+    "shutter": "1/220s",
+    "iso": "500",
+    "alt": "Layered iced matcha drink in a clear glass beside a dark sculpted dessert and wooden spoon."
+  },
+  {
+    "file": "photo-10-aesthetics.webp",
+    "category": "aesthetics",
+    "camera": "NIKON D5100",
+    "lens": "TAMRON SP 35mm F1.8 Di VC USD F012N",
+    "focal": "35mm",
+    "aperture": "f/2",
+    "shutter": "1/4000s",
+    "iso": "100",
+    "alt": "Sun setting on the ocean horizon, golden light reflecting across rolling waves."
+  }
+]

@@ -1,0 +1,210 @@
+---
+interface Props {
+  standalone?: boolean;
+}
+const { standalone = false } = Astro.props;
+const H = standalone ? 'h1' : 'h2';
+---
+
+<section class="section research" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    {
+      !standalone && (
+        <header class="section-head mono">
+          <span class="num">04</span>
+          <span class="name">Research</span>
+          <span class="folio">BIASLab · UC Irvine</span>
+        </header>
+      )
+    }
+    <div class="research__grid">
+      <div class="research__text">
+        <H id="research-title" class="display research__title" data-split>
+          Brain-inspired memory you can <em>damage</em> and still read.
+        </H>
+        <p class="mono research__meta">Undergraduate AI/ML Researcher · Bio-Inspired Architecture and Systems Laboratory · Advisor Prof. Mohsen Imani · Sep 2025 – present</p>
+        <p class="lead">
+          Hyperdimensional computing stores information in very long random bit vectors, thousands of bits each. You combine
+          memories with a bitwise majority vote and recall them by checking similarity. Since everything is spread across all
+          the bits, you can wreck a big chunk of a vector and still tell what's in it, which is why it runs well on small,
+          low-power chips. Try it with the demo.
+        </p>
+        <p class="muted">
+          At BIASLab I work on VISTA and EVANCLIP, which bring HDC to energy-efficient hardware for real-time systems. I build
+          and test models meant for edge and embedded devices, and I work with the grad students on getting HDC pipelines to
+          run faster in hardware.
+        </p>
+      </div>
+
+      <div class="hdc" data-hdc style="--side: 100">
+        <figure class="plate hdc__fig">
+          <div class="plate__frame hdc__frame">
+            <canvas data-hdc-plate class="hdc__plate" width="100" height="100" aria-hidden="true"></canvas>
+          </div>
+          <figcaption>
+            <span class="tag">Measured · computed live in your browser</span>
+            <span>The bundle of A, B and C · damaged bits in lime</span>
+          </figcaption>
+        </figure>
+        <div class="hdc__controls">
+          <div class="hdc__dims" role="group" aria-label="Vector length">
+            <button type="button" class="btn" data-dim="10000" aria-pressed="true">D = 10,000</button>
+            <button type="button" class="btn" data-dim="100" aria-pressed="false">D = 100</button>
+          </div>
+          <label class="hdc__range">
+            <span class="mono">Scratch out <output data-hdc-pct>0%</output> of the bundle's bits</span>
+            <input type="range" min="0" max="50" step="1" value="0" data-hdc-damage />
+          </label>
+          <ol class="hdc__bars" data-hdc-bars aria-label="Similarity of the damaged bundle to six memories"></ol>
+          <p class="hdc__verdict" data-hdc-verdict aria-live="polite"></p>
+          <button type="button" class="hdc__reseed mono" data-hdc-reseed>Draw new random memories</button>
+        </div>
+      </div>
+    </div>
+    <noscript><p class="muted">The interactive demonstration needs JavaScript.</p></noscript>
+  </div>
+</section>
+
+<style>
+  .research__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .research__title {
+    font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+    max-width: 14ch;
+    margin-bottom: 1.2rem;
+  }
+  .research__meta {
+    color: var(--lime);
+    margin-bottom: 1.6rem;
+  }
+  .research__text .lead {
+    margin-bottom: 1.2rem;
+  }
+  .hdc {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.6rem;
+    padding: 1.4rem;
+    background: rgba(17, 36, 26, 0.6);
+    border: 1px solid var(--hair-soft);
+  }
+  .hdc__plate {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    background: var(--ink);
+  }
+  .hdc__controls {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .hdc__dims {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .hdc__dims .btn {
+    padding: 0.55em 1em;
+    cursor: pointer;
+  }
+  .hdc__dims .btn[aria-pressed='true'] {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--lime);
+  }
+  .hdc__range {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--cream);
+  }
+  .hdc__range output {
+    color: var(--lime);
+  }
+  .hdc__range input {
+    width: 100%;
+    accent-color: var(--lime);
+  }
+  .hdc__bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .hdc__bars :global(li) {
+    display: grid;
+    grid-template-columns: 5.6rem 1fr 3.6rem;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .hdc__bars :global(.hdc__name) {
+    color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .hdc__bars :global(.hdc__name small) {
+    color: var(--sage);
+    font-size: 0.56rem;
+  }
+  .hdc__bars :global(.hdc__bar) {
+    position: relative;
+    height: 10px;
+    background: rgba(15, 31, 22, 0.8);
+    box-shadow: inset 0 0 0 1px var(--hair-soft);
+  }
+  .hdc__bars :global(.hdc__bar i) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--cream-dim);
+    transition: width 0.25s var(--ease-out);
+  }
+  .hdc__bars :global(.hdc__chance) {
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    background: var(--cream);
+  }
+  .hdc__bars :global(li[data-recalled] .hdc__bar i) {
+    background: var(--lime);
+  }
+  .hdc__bars :global(.hdc__val) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .hdc__verdict {
+    margin: 0;
+    color: var(--cream);
+    min-height: 3.2em;
+  }
+  :global([data-failed]) .hdc__verdict {
+    color: var(--lime-hot);
+  }
+  .hdc__reseed {
+    justify-self: start;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--cream-dim);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  @media (max-width: 1180px) {
+    .research__grid,
+    .hdc {
+      grid-template-columns: 1fr;
+    }
+    .hdc__fig {
+      max-width: 340px;
+    }
+  }
+</style>

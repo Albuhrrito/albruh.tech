@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import Tier from './Tier.astro';
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="section cab" id="work" aria-labelledby="work-title" data-cabinet>
+  <div class="wrap">
+    <header class="section-head mono">
+      <span class="num">03</span><h2 class="name" id="work-title">Work</h2><span class="folio">Eleven projects · abstract drawings</span>
+    </header>
+  </div>
+  <div class="cab__track" data-cab-track>
+    <div class="cab__sticky" data-sticky>
+      <div class="wrap cab__grid">
+        <div class="cab__left">
+          <p class="display cab__intro" data-split>
+            Most of my work isn't public, so each project gets an <em>abstract drawing</em> instead of a screenshot.
+          </p>
+          <ol class="cab__index">
+            {
+              work.map((w) => (
+                <li class="cab__item" data-cab-item data-specimen={w.data.specimen}>
+                  <a href={`/work/${pad(w.data.order)}/`} class="cab__link">
+                    <span class="mono cab__n">{pad(w.data.order)}</span>
+                    <span class="cab__t">{w.data.title}</span>
+                    <Tier tier={w.data.tier} compact />
+                  </a>
+                  <div class="cab__mobile">
+                    <img src={`/gl/specimens/${w.data.specimen}.png`} alt="" width="400" height="320" loading="lazy" class="cab__thumb" />
+                    <p>{w.data.summary}</p>
+                    <Tier tier={w.data.tier} label={w.data.label} />
+                  </div>
+                  <template>
+                    <Tier tier={w.data.tier} label={w.data.label} />
+                    <p class="cab__sum">{w.data.summary}</p>
+                    <a class="btn" href={`/work/${pad(w.data.order)}/`}>
+                      Open case study <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  </template>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="cab__right">
+          <figure class="plate cab__plate">
+            <div class="plate__frame">
+              <div class="slot cab__slot" data-gl="specimen" data-specimen="W01">
+                <img class="slot__poster" src="/gl/specimens/W01.png" alt="" width="800" height="640" />
+              </div>
+            </div>
+            <figcaption>
+              <span class="tag" data-kind="illustrative">Illustrative · generated</span>
+              <span>Abstract illustration · not the system</span>
+            </figcaption>
+          </figure>
+          <div class="cab__detail" data-cab-detail aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cab {
+    padding-bottom: 0;
+  }
+  .cab__track {
+    position: relative;
+    height: calc(11 * 30vh + 100vh);
+  }
+  .cab__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+  }
+  .cab__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding-top: var(--nav-h);
+  }
+  .cab__intro {
+    font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+    line-height: 1.05;
+    margin-bottom: 1.6rem;
+    max-width: 24ch;
+  }
+  .cab__index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hair-soft);
+  }
+  .cab__link {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.42rem 0;
+    border-bottom: 1px solid var(--hair-soft);
+    text-decoration: none;
+    color: var(--cream-dim);
+    font-size: 0.92rem;
+    line-height: 1.25;
+    transition: color 0.25s, padding 0.35s var(--ease-out);
+  }
+  .cab__n {
+    color: var(--cream-dim);
+  }
+  .cab__item[data-active] .cab__link,
+  .cab__link:hover,
+  .cab__link:focus-visible {
+    color: var(--cream);
+    padding-left: 0.6rem;
+  }
+  .cab__item[data-active] .cab__n {
+    color: var(--lime);
+  }
+  .cab__link {
+    min-height: 2.15rem;
+  }
+  @media (min-width: 981px) {
+    .cab__item[data-active] .cab__t {
+      color: var(--cream);
+      font-style: italic;
+    }
+  }
+  .cab__mobile {
+    display: none;
+  }
+  .cab__plate {
+    max-width: min(640px, calc((100vh - var(--nav-h) - 15rem) * 1.25));
+    margin-inline: auto;
+  }
+  .cab__slot {
+    aspect-ratio: 5 / 4;
+  }
+  .cab__detail {
+    max-width: 640px;
+    margin: 1.4rem auto 0;
+    min-height: 9rem;
+  }
+  .cab__detail :global(.cab__sum) {
+    color: var(--cream-dim);
+    margin: 0.8rem 0 1rem;
+  }
+  @media (max-width: 980px), (max-height: 700px) {
+    .cab__track {
+      height: auto;
+    }
+    .cab__sticky {
+      position: relative;
+      height: auto;
+      display: block;
+    }
+    .cab__grid {
+      grid-template-columns: 1fr;
+      padding-top: 0;
+    }
+    .cab__right {
+      display: none;
+    }
+    .cab__link {
+      padding: 1rem 0 0.6rem;
+      border-bottom: 0;
+      color: var(--cream);
+    }
+    .cab__mobile {
+      display: block;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid var(--hair-soft);
+      color: var(--cream-dim);
+    }
+    .cab__thumb {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 5 / 4;
+      object-fit: contain;
+      image-rendering: pixelated;
+      margin-bottom: 0.8rem;
+      background: rgba(17, 36, 26, 0.5);
+    }
+  }
+  :global(html.motion-off) .cab__track {
+    height: auto;
+  }
+  :global(html.motion-off) .cab__sticky {
+    position: relative;
+    height: auto;
+    padding-block: 2rem;
+  }
+</style>

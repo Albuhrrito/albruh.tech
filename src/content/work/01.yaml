@@ -1,0 +1,15 @@
+order: 1
+title: Simulation Model Packaging and Delivery (Federal Research Program)
+tier: cui
+label: "CUI program · public summary only"
+specimen: W01
+summary: Led delivery of a large library of reduced-order simulation models as portable, standards-based software packages.
+body:
+  - >-
+    As part of a federally funded research program, I led the delivery of a large library of reduced-order
+    simulation models as portable, standards-based software packages. I moved the delivery from a hosted cloud
+    service to self-contained Docker containers built on the FMI and SSP co-simulation standards.
+  - >-
+    I tested the package end to end as a new user would, revised the technical user guide, presented live at
+    integration meetings, and was the main technical contact for government and partner teams.
+stack: [Docker, FMI, SSP, Co-simulation]

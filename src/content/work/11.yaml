@@ -1,0 +1,14 @@
+order: 11
+title: Technical Showcase Films
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W11
+summary: Produces narrated films that explain the team's simulation and AI demos to government and industry audiences.
+body:
+  - >-
+    I produce narrated films that explain my team's simulation and AI demos to government and industry audiences.
+    I handle the whole process: scripting, capturing live simulator footage, motion graphics, narration, an
+    original score, mixing audio to broadcast standards, and editing.
+  - >-
+    Each film clearly separates measured results from illustrative content.
+stack: [Scripting, Capture, Motion graphics, Narration, Original score, Mixing, Editing]

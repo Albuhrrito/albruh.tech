@@ -1,0 +1,181 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Develop from '~/components/Develop.astro';
+import Tier from '~/components/Tier.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all[(i + 1) % all.length] } }));
+}
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { entry, next } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+---
+
+<Base title={p.title} description={p.summary}>
+  <article class="proj">
+    <header class="wrap proj__head">
+      <p class="mono proj__crumb"><a href="/#projects">Projects</a> / {p.kicker}</p>
+      <h1 class="display proj__title" data-split>{p.title}</h1>
+      <p class="lead">{p.summary}</p>
+      <dl class="proj__meta mono">
+        <div><dt>Role</dt><dd>{p.role}</dd></div>
+        <div><dt>Year</dt><dd>{p.year}</dd></div>
+        <div><dt>Kind</dt><dd><Tier tier="open" /> · {p.kind}</dd></div>
+      </dl>
+      {
+        (p.links.live || p.links.repo) && (
+          <div class="proj__links">
+            {p.links.live && <a class="btn btn--solid" href={p.links.live} target="_blank" rel="noopener noreferrer" data-magnetic>Live <span class="arrow" aria-hidden="true">↗</span></a>}
+            {p.links.repo && <a class="btn" href={p.links.repo} target="_blank" rel="noopener noreferrer" data-magnetic>Source <span class="arrow" aria-hidden="true">↗</span></a>}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="wrap proj__hero">
+      <figure class="plate">
+        <div class="plate__frame">
+          {p.cover ? (
+            <Develop src={p.cover.src} alt={p.cover.alt} sizes="92vw" widths={[800, 1200, 1600, 2400]} eager />
+          ) : (
+            <div class="slot proj__slot" data-gl="specimen" data-specimen={p.specimen}>
+              <img class="slot__poster" src={`/gl/specimens/${p.specimen}.png`} alt="" width="800" height="640" />
+            </div>
+          )}
+        </div>
+        <figcaption>
+          {p.cover ? <span class="tag">Captured</span> : <span class="tag" data-kind="illustrative">Illustrative · generated</span>}
+          <span>{p.cover ? 'Screenshot from a local build with demo data' : 'Abstract illustration · not the product'}</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap proj__body">
+      <div class="proj__prose"><Content /></div>
+      <aside class="proj__stack">
+        <p class="mono">Stack</p>
+        <ul class="chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
+      </aside>
+    </div>
+
+    {
+      p.gallery.length > 0 && (
+        <ol class="wrap proj__gallery">
+          {p.gallery.map((g) => (
+            <li data-reveal>
+              <figure class="plate">
+                <div class="plate__frame">
+                  <Develop src={g.src} alt={g.alt} sizes="(min-width: 981px) 45vw, 92vw" />
+                </div>
+                <figcaption>
+                  <span class="tag">Captured</span>
+                  {g.caption && <span>{g.caption}</span>}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+
+    <nav class="wrap proj__next" aria-label="Next project">
+      <a href={`/projects/${next.id}/`}>
+        <span class="mono">Next project</span>
+        <span class="display">{next.data.title} <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .proj {
+    padding-top: calc(var(--nav-h) + 3rem);
+  }
+  .proj__crumb {
+    color: var(--lime);
+    margin-bottom: 1.2rem;
+  }
+  .proj__crumb a {
+    color: var(--lime);
+  }
+  .proj__title {
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    margin-bottom: 1.4rem;
+  }
+  .proj__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    margin: 2rem 0;
+  }
+  .proj__meta dt {
+    color: var(--cream-dim);
+  }
+  .proj__meta dd {
+    margin: 0.3rem 0 0;
+    color: var(--cream);
+  }
+  .proj__links {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+  .proj__slot {
+    aspect-ratio: 16 / 9;
+    background: rgba(17, 36, 26, 0.45);
+  }
+  .proj__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: 3rem;
+    padding-block: 4rem;
+  }
+  .proj__prose :global(p) {
+    color: var(--cream-dim);
+    max-width: 66ch;
+    font-size: 1.05rem;
+  }
+  .proj__prose :global(p:first-child) {
+    color: var(--cream);
+    font-size: 1.2rem;
+  }
+  .proj__stack .mono {
+    color: var(--lime);
+  }
+  .proj__gallery {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+  .proj__next {
+    padding-block: 5rem 6rem;
+  }
+  .proj__next a {
+    display: grid;
+    gap: 0.6rem;
+    text-decoration: none;
+    border-top: 1px solid var(--hair-soft);
+    padding-top: 1.4rem;
+  }
+  .proj__next .mono {
+    color: var(--lime);
+  }
+  .proj__next .display {
+    font-size: clamp(2.4rem, 6vw, 5rem);
+  }
+  @media (max-width: 980px) {
+    .proj__body,
+    .proj__gallery {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

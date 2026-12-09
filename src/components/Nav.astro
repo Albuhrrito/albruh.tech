@@ -1,0 +1,294 @@
+---
+import { SITE } from '~/data/site';
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/#research', label: 'Research' },
+  { href: '/#projects', label: 'Projects' },
+  { href: '/#photography', label: 'Photography' },
+  { href: '/#about', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="/" aria-label="albruh.tech, home">
+      <span class="nav__mark" aria-hidden="true"></span>
+      <span class="mono">albruh.tech</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <ul>
+        {links.map((l) => <li><a href={l.href} class="mono">{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="nav__tools">
+      <button class="nav__motion mono" type="button" data-motion-toggle aria-pressed="false">
+        <span class="nav__motion-dot" aria-hidden="true"></span><span data-motion-label>Motion on</span>
+      </button>
+      <a class="nav__resume mono" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>Resume <span aria-hidden="true">↗</span></a>
+      <button class="nav__menu mono" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>Menu</button>
+    </div>
+  </div>
+  <div class="nav__progress" aria-hidden="true"><i></i></div>
+</header>
+
+<p class="scrollmeta mono" aria-hidden="true" data-scrollmeta>
+  <span class="scrollmeta__n" data-sm-num>00</span>
+  <span class="scrollmeta__name" data-sm-name>Top</span>
+  <span class="scrollmeta__pct" data-sm-pct>0%</span>
+</p>
+
+<dialog id="menu" class="menu" aria-label="Site menu" data-lenis-prevent>
+  <div class="menu__inner">
+    <div class="menu__top">
+      <span class="mono">Contents</span>
+      <button class="mono menu__close" type="button" data-menu-close>Close</button>
+    </div>
+    <ol class="menu__list">
+      {
+        links.map((l, i) => (
+          <li>
+            <a href={l.href} data-menu-link>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="display">{l.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="btn" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>Resume <span class="arrow" aria-hidden="true">↗</span></a>
+  </div>
+</dialog>
+
+<style>
+  /* reading progress: a hairline under the nav that fills with lime */
+  .nav__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgba(169, 184, 160, 0.12);
+  }
+  .nav__progress i {
+    position: absolute;
+    inset: 0;
+    background: var(--lime);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--sp, 0));
+  }
+  /* sits vertically in the right page margin, never over the text column */
+  .scrollmeta {
+    position: fixed;
+    right: calc((100vw - var(--page)) / 4);
+    bottom: 1.1rem;
+    transform: translateX(50%);
+    writing-mode: vertical-rl;
+    z-index: var(--z-nav);
+    margin: 0;
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    font-size: 0.6rem;
+    color: var(--cream-dim);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  :global(html.js) .scrollmeta.is-on {
+    opacity: 1;
+  }
+  .scrollmeta__n,
+  .scrollmeta__pct {
+    color: var(--lime);
+  }
+  .scrollmeta__pct {
+    min-inline-size: 3.2ch;
+    text-align: right;
+  }
+  @media (max-width: 980px) {
+    .scrollmeta {
+      display: none;
+    }
+  }
+  @media print {
+    .scrollmeta,
+    .nav__progress {
+      display: none;
+    }
+  }
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-nav);
+    height: var(--nav-h);
+    background: linear-gradient(to bottom, rgba(17, 36, 26, 0.92), rgba(17, 36, 26, 0.55) 70%, rgba(17, 36, 26, 0));
+  }
+  .nav__inner {
+    width: var(--page);
+    margin-inline: auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .nav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--cream);
+  }
+  .nav__mark {
+    width: 10px;
+    height: 10px;
+    background: var(--lime);
+    box-shadow: 4px 4px 0 0 var(--cream);
+  }
+  .nav__links {
+    margin-left: auto;
+  }
+  .nav__links ul {
+    display: flex;
+    gap: clamp(0.9rem, 1.6vw, 1.8rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav__links a {
+    text-decoration: none;
+    color: var(--cream);
+    padding-block: 0.4rem;
+    background: linear-gradient(var(--lime), var(--lime)) left bottom / 0 1px no-repeat;
+    transition: background-size 0.35s var(--ease-out), color 0.25s;
+  }
+  .nav__links a:hover,
+  .nav__links a:focus-visible {
+    color: var(--lime);
+    background-size: 100% 1px;
+  }
+  .nav__tools {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .nav__resume {
+    color: var(--lime);
+    text-decoration: none;
+  }
+  .nav__motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background: none;
+    border: 1px solid var(--hair-soft);
+    border-radius: 999px;
+    color: var(--cream-dim);
+    padding: 0.35em 0.8em;
+    cursor: pointer;
+  }
+  .nav__motion-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--lime);
+  }
+  :global(html.motion-off) .nav__motion-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--lime);
+  }
+  .nav__menu {
+    display: none;
+    background: none;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    color: var(--cream);
+    padding: 0.45em 1em;
+    cursor: pointer;
+  }
+  @media (max-width: 980px) {
+    .nav__links,
+    .nav__resume {
+      display: none;
+    }
+    .nav__menu {
+      display: inline-flex;
+    }
+    .nav__tools {
+      margin-left: auto;
+    }
+    /* without JavaScript the menu dialog cannot open: show the links instead */
+    :global(html:not(.js)) .nav__menu,
+    :global(html:not(.js)) .nav__motion {
+      display: none;
+    }
+    :global(html:not(.js)) .nav__links {
+      display: block;
+      overflow-x: auto;
+    }
+    :global(html:not(.js)) .nav__links ul {
+      gap: 0.9rem;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 420px) {
+    .nav__motion [data-motion-label] {
+      display: none;
+    }
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg-4);
+    color: var(--cream);
+  }
+  .menu::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+  .menu__inner {
+    width: var(--page);
+    margin-inline: auto;
+    padding-block: 1.25rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: 100%;
+  }
+  .menu__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu__close {
+    background: none;
+    border: 1px solid var(--hair);
+    color: var(--cream);
+    border-radius: 999px;
+    padding: 0.45em 1em;
+    cursor: pointer;
+  }
+  .menu__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--hair-soft);
+    text-decoration: none;
+  }
+  .menu__list .mono {
+    color: var(--lime);
+  }
+  .menu__list .display {
+    font-size: clamp(2.4rem, 11vw, 4rem);
+  }
+</style>

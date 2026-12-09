@@ -1,0 +1,14 @@
+order: 6
+title: "Drone Sensor Demo: Realism Upgrade and Desktop Port"
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W06
+summary: Upgraded a browser-based drone sensor demo to look realistic, then specified its port to a desktop Unreal Engine app.
+body:
+  - >-
+    I upgraded a browser-based drone sensor demo to look realistic. I sourced and integrated high-fidelity
+    environments and improved the electro-optical and infrared camera views, vehicle motion and drone model.
+  - >-
+    I then specified a port to a desktop Unreal Engine app that keeps the original interface and features exactly
+    while rendering the scenes with Lumen.
+stack: [WebGL, Unreal Engine, Lumen]

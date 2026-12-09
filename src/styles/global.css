@@ -1,0 +1,489 @@
+/* ------------------------------------------------------------------------------------------
+   Tokens. Contrast (on the lightest stop #335E42): cream 5.8:1, lime 4.9:1.
+   Sage only on #1A3526 or darker. #6F8574 is ornament only, never text.
+   ------------------------------------------------------------------------------------------ */
+:root {
+  --bg-1: #335e42;
+  --bg-2: #28503a;
+  --bg-3: #1a3526;
+  --bg-4: #11241a;
+  --ink: #0f1f16;
+  --chip: #141d17;
+  --chip-line: #34443a;
+  --cream: #e9e3cf;
+  --cream-dim: #cfc9b4;
+  --lime: #c5dd6a;
+  --lime-hot: #dceb8c;
+  --sage: #9fb29a;
+  --ornament: #6f8574;
+  --hair: rgba(169, 184, 160, 0.6);
+  --hair-soft: rgba(169, 184, 160, 0.28);
+
+  --f-display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
+  --f-sans: 'Geist Variable', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --page: min(92vw, 1440px);
+  --gutter: clamp(1rem, 2.5vw, 2rem);
+  --nav-h: 64px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --z-stage: 5;
+  --z-over: 10;
+  --z-nav: 40;
+  --z-cursor: 60;
+  --z-cover: 80;
+}
+
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 88%;
+  ascent-override: 98%;
+  descent-override: 26%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Segoe UI'), local('Arial');
+  size-adjust: 102%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg-4);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: var(--f-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-synthesis: none;
+  overflow-x: clip;
+  background:
+    url('/gl/grain.png'),
+    radial-gradient(120% 80% at 62% 18%, var(--bg-1) 0%, var(--bg-2) 38%, var(--bg-3) 72%, var(--bg-4) 100%) fixed;
+  background-color: var(--bg-3);
+}
+
+img,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--lime);
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 400;
+}
+p {
+  margin: 0 0 1em;
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  width: var(--page);
+  margin-inline: auto;
+}
+.section {
+  position: relative;
+  padding-block: clamp(5rem, 12vw, 10rem);
+}
+
+/* ---------- type ---------- */
+.display {
+  font-family: var(--f-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+.display em,
+.serif-em {
+  font-style: italic;
+}
+.mono {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.lead {
+  font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--cream);
+  max-width: 62ch;
+}
+.muted {
+  color: var(--cream-dim);
+}
+.on-dark {
+  color: var(--sage);
+}
+
+/* Section head: plain name first, folio as secondary text */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--hair-soft);
+  padding-top: 1rem;
+}
+.section-head .num {
+  color: var(--lime);
+}
+.section-head .name {
+  color: var(--cream);
+}
+.section-head .folio {
+  margin-left: auto;
+  color: var(--cream-dim);
+}
+.section-head h2.name {
+  font: inherit;
+  margin: 0;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+@media (max-width: 600px) {
+  .section-head {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+  }
+  .section-head .folio {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ---------- provenance + tier ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--f-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.tag::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  background: var(--lime);
+  flex: none;
+}
+.tag[data-kind='illustrative']::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lime);
+}
+
+.tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+.tier i {
+  width: 0.7em;
+  height: 0.7em;
+  flex: none;
+  box-shadow: inset 0 0 0 1.5px var(--lime);
+}
+.tier[data-tier='sensitive'] i {
+  background: linear-gradient(90deg, var(--lime) 50%, transparent 50%);
+}
+.tier[data-tier='open'] i {
+  background: var(--lime);
+}
+
+/* ---------- plate frame with crop marks ---------- */
+.plate {
+  position: relative;
+  margin: 0;
+}
+.plate__frame {
+  position: relative;
+  width: 100%;
+}
+.plate__frame::before,
+.plate__frame::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--hair);
+  border-style: solid;
+  z-index: 2;
+}
+.plate__frame::before {
+  top: -8px;
+  left: -8px;
+  border-width: 1px 0 0 1px;
+}
+.plate__frame::after {
+  bottom: -8px;
+  right: -8px;
+  border-width: 0 1px 1px 0;
+}
+.plate figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin-top: 1rem;
+  font-family: var(--f-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+/* GL slots: DOM poster underneath, live canvas draws on top when html.gl-live */
+.slot {
+  position: relative;
+  width: 100%;
+}
+.slot__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transition: opacity 0.6s var(--ease-out);
+}
+html.gl-live .slot[data-live] .slot__poster {
+  opacity: 0;
+}
+
+/* ---------- buttons / links ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.85em 1.4em;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--cream);
+  background: rgba(17, 36, 26, 0.35);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+  will-change: transform;
+}
+.btn:hover,
+.btn:focus-visible {
+  background: var(--lime);
+  color: var(--ink);
+  border-color: var(--lime);
+}
+.btn--solid {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+}
+.arrow {
+  display: inline-block;
+  transition: transform 0.35s var(--ease-out);
+}
+a:hover .arrow,
+a:focus-visible .arrow {
+  transform: translateX(4px);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.chips li {
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  padding: 0.35em 0.75em;
+  border: 1px solid var(--hair-soft);
+  border-radius: 999px;
+  color: var(--cream-dim);
+  background: rgba(17, 36, 26, 0.4);
+}
+
+/* ---------- develop-on-reading-line images (1-bit twin over colour) ---------- */
+.develop {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+}
+.develop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.develop .develop__twin {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+  -webkit-mask-image: radial-gradient(circle at var(--dx, 50%) var(--dy, 50%), transparent var(--dr, 0%), #000 calc(var(--dr, 0%) + 0.5%));
+  mask-image: radial-gradient(circle at var(--dx, 50%) var(--dy, 50%), transparent var(--dr, 0%), #000 calc(var(--dr, 0%) + 0.5%));
+}
+.develop.is-developed .develop__twin {
+  --dr: 150%;
+}
+html.motion-off .develop .develop__twin,
+html:not(.js) .develop .develop__twin {
+  display: none;
+}
+
+/* ---------- reveal (no-JS safe: only hidden when js + motion allowed) ---------- */
+html.js:not(.motion-off) [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out);
+}
+html.js:not(.motion-off) [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- skip link ---------- */
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* page enter after client-side navigation */
+html.js:not(.motion-off) main.is-entering {
+  animation: page-in 0.7s var(--ease-out) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The persisted stage lives on <html>, outside the swapped body. No view-transition snapshot animation. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+#gl-stage {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-stage);
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-forced) *,
+  html:not(.motion-forced) *::before,
+  html:not(.motion-forced) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (forced-colors: active) {
+  #gl-stage {
+    display: none;
+  }
+  .hero__photo {
+    opacity: 1 !important;
+  }
+}

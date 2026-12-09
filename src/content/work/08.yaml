@@ -1,0 +1,14 @@
+order: 8
+title: Interactive 3D Naval Systems Design Demo
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W08
+summary: Led the visual overhaul of a drag-and-drop 3D configurator, building 20 detailed equipment models in scripted Blender.
+body:
+  - >-
+    This web app lets users configure a ship by dragging and dropping different onboard systems in an interactive
+    3D interface.
+  - >-
+    I led its visual overhaul: I built 20 detailed equipment models from scratch in scripted Blender with
+    physically based materials, studio lighting and fine surface detail, then brought them into the live 3D viewer.
+stack: [Blender (scripted), PBR materials, Web 3D]

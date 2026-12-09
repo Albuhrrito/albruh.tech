@@ -1,0 +1,9 @@
+order: 1
+org: AI-Sensation
+role: AI Software Engineer
+place: Irvine, CA
+kind: work
+start: "2026-01"
+end: null
+summary: I build AI tooling for Unreal Engine 5 and the full-stack pipelines behind it (Python, FastAPI, LLMs, dashboards), so a written prompt turns into gameplay logic or a working prototype.
+funded: true

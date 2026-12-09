@@ -1,0 +1,16 @@
+---
+/* Tier marker: glyph + exact label text, never colour alone. Rendered as ordinary text, never as a heading. */
+import { LABEL, type Tier } from '~/data/site';
+interface Props {
+  tier: Tier | 'open';
+  label?: string;
+  compact?: boolean;
+}
+const { tier, label, compact = false } = Astro.props;
+const text = tier === 'open' ? 'Open work' : (label ?? LABEL[tier]);
+---
+
+<span class="tier" data-tier={tier}>
+  <i aria-hidden="true"></i>
+  {compact ? <span class="visually-hidden">{text}</span> : <span>{text}</span>}
+</span>

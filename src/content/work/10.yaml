@@ -1,0 +1,15 @@
+order: 10
+title: AI-Assisted Power Grid Anomaly Analysis Platform
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W10
+summary: Worked across the full stack of a platform that finds and responds to anomalies in a synthetic electrical grid.
+body:
+  - >-
+    I worked across the full stack of a platform that finds and responds to anomalies in a synthetic shipboard
+    electrical grid. The backend uses Python, FastAPI and pandapower, and the frontend uses React, TypeScript,
+    Cytoscape and React-Three-Fiber.
+  - >-
+    I built an adversarial attacker mode, a defender response view, better AI detection, and a single scoring
+    engine across all three.
+stack: [Python, FastAPI, pandapower, React, TypeScript, Cytoscape, React-Three-Fiber]

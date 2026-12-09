@@ -1,0 +1,8 @@
+order: 5
+org: Tatum Games
+role: Mobile Intern
+place: Santa Monica, CA
+kind: work
+start: "2023-01"
+end: "2023-05"
+summary: Built and tested the Mikros SDK in Unity and optimized C# algorithms for a 40% speedup. Reviewed pull requests and recorded onboarding tutorials for other interns.

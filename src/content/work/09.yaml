@@ -1,0 +1,13 @@
+order: 9
+title: Naval Defense Simulation (Unreal Engine 5)
+tier: sensitive
+label: "Sensitive · details generalized"
+specimen: W09
+summary: Developed and debugged systems in an Unreal Engine 5 simulation, from a long-standing spawn bug to a damage calibration system.
+body:
+  - >-
+    I developed and debugged systems in an Unreal Engine 5 naval defense simulation (C++, Blueprint, Niagara).
+  - >-
+    My work included root-causing a long-standing spawn bug, designing a damage calibration system, and
+    overhauling visual effects.
+stack: [Unreal Engine 5, C++, Blueprint, Niagara]
