@@ -1,30 +1,32 @@
 ---
-title: BertsTechGuy 2.0
+title: Bert's Tech Guy 2.0
 kicker: Windows monitor and optimizer
-summary: A lightweight, safety-first system monitor for people who game and stream on the same PC, with a tray agent and a WinUI 3 app.
+summary: A Windows task manager that also tells you what could be better and fixes the safe things in one click. Built for people who game and stream on the same PC.
 order: 4
 year: "2026"
 kind: personal
 role: Solo developer
 stack: [C#, .NET 9, WinUI 3, P/Invoke, ETW, Named-pipe IPC, SQLite, xUnit]
 cover:
-  src: ./bertstechguy/bertstechguy-01-home.webp
-  alt: "BertsTechGuy home screen in dark theme with quick actions, items needing attention and live CPU, GPU, memory and temperature gauges"
+  src: ./bertstechguy/bertstechguy-01-performance-cores.webp
+  alt: "Performance page in dark theme with a graph for each of 24 logical processors and a heat map of the last minute"
 gallery:
-  - src: ./bertstechguy/bertstechguy-02-performance-cpu-heatmap.webp
-    alt: "Performance page with a CPU graph, per-logical-processor graphs and a per-core heatmap"
-    caption: "Per-core CPU heatmap"
-  - src: ./bertstechguy/bertstechguy-03-optimize-review.webp
-    alt: "Optimize page review list with findings ranked by severity, each with a safety badge"
-    caption: "PC review with safety badges"
-  - src: ./bertstechguy/bertstechguy-04-command-palette.webp
-    alt: "Command palette open with suggestion chips over the performance page"
-    caption: "Ctrl+K command palette"
-  - src: ./bertstechguy/bertstechguy-05-history-timeline.webp
-    alt: "History timeline with load and temperature charts and filter chips"
-    caption: "History timeline"
+  - src: ./bertstechguy/bertstechguy-02-home.webp
+    alt: "Home page with Boost now, Streaming mode and Clean up, three things that need attention, and live CPU, GPU, memory and temperature gauges"
+    caption: "Home: what needs attention right now"
+  - src: ./bertstechguy/bertstechguy-03-optimize.webp
+    alt: "Optimize page showing 13 of 18 checks passed, with streaming mode, game mode and clean-up"
+    caption: "Optimize: every mode reverses itself"
+  - src: ./bertstechguy/bertstechguy-04-performance-light.webp
+    alt: "Performance page in light theme with a large CPU graph and smaller graphs for memory, disks, network and GPU"
+    caption: "Light theme"
+  - src: ./bertstechguy/bertstechguy-05-processes.webp
+    alt: "Top of the Processes page with apps grouped into rows and CPU, memory, disk, network and GPU columns tinted by use"
+    caption: "Processes, grouped by app"
 ---
 
-BertsTechGuy runs as two processes: an always-on tray agent and a WinUI 3 window, talking over a named pipe with binary live channels and JSON requests. It shows live CPU, GPU, memory and temperature tiles, a per-core heatmap, a Task-Manager-style process view that explains why things are running, storage scans, and a history timeline backed by SQLite.
+It now looks and works like the Windows 11 Task Manager, so there's nothing to learn. Processes are grouped by app, every device gets a live graph, and there are pages for startup apps, services, storage, sensors and network. A history timeline answers "what was running when it got slow?", and Ctrl+K opens a command palette for everything.
 
-It was designed to be safe first. No optimization ever kills a process; priority changes go through a ledger and are reversed even after a crash; process-ID reuse is guarded by start time; and cleanup deletes only what it listed. A suite of 864 xUnit tests backs it up.
+When OBS and a game are fighting over the CPU, streaming mode moves background apps out of the way without closing anything. Nothing it does to speed up your PC ends a process. Priority changes are written down first and undone afterward, even if the app crashes, and clean-up deletes only what it showed you.
+
+It runs as two programs: a small tray agent that's always on, and a window that shuts down completely when you close it. In the latest rebuild I cut the agent's idle CPU use by roughly half, to about 0.03% of the whole machine, and 913 automated tests cover the safety rules, process list and history.

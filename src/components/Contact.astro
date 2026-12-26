@@ -2,86 +2,130 @@
 import { SITE, SOCIALS } from '~/data/site';
 ---
 
-<section class="section contact" id="contact" aria-labelledby="contact-title">
+<section class="section contact" id="contact" data-earth="contact" aria-labelledby="contact-title">
   <div class="wrap">
-    <header class="section-head mono">
-      <span class="num">07</span><span class="name">Contact</span><span class="folio">Say hi</span>
+    <header class="section-head">
+      <span class="name">Contact</span>
     </header>
-    <h2 id="contact-title" class="display contact__title" data-split>Get in <em>touch.</em></h2>
     <div class="contact__grid">
-      <div>
-        <p class="lead muted">Email is the best way to reach me.</p>
-        <a class="contact__email display" href={`mailto:${SITE.email}`} data-magnetic>{SITE.email} <span class="arrow" aria-hidden="true">→</span></a>
+      <div class="contact__main">
+        <h2 id="contact-title" class="display contact__title" data-split>Get in touch.</h2>
+        <p class="lead">Email is the best way to reach me. <span data-local-time></span></p>
+        <a class="contact__email display" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <ul class="contact__list">
+          {
+            SOCIALS.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener noreferrer">
+                  <span>{s.label}</span>
+                  <span class="contact__handle">{s.handle}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>
+              <span>Resume</span><span class="contact__handle">PDF</span>
+            </a>
+          </li>
+        </ul>
       </div>
-      <ul class="contact__list">
-        {
-          SOCIALS.map((s) => (
-            <li>
-              <a href={s.href} target="_blank" rel="noopener noreferrer">
-                <span class="mono">{s.label}</span>
-                <span class="contact__dots" aria-hidden="true" />
-                <span class="mono contact__handle">{s.handle} ↗</span>
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>
-            <span class="mono">Resume</span><span class="contact__dots" aria-hidden="true"></span><span class="mono contact__handle">PDF ↗</span>
-          </a>
-        </li>
-      </ul>
+      <div class="contact__globe" data-earth-drag data-earth-at aria-hidden="true">
+        <img class="slot__poster contact__still" src="/gl/poster-earth.png" width="480" height="480" alt="" loading="lazy" />
+        <p>Daylight on Earth right now. Drag to turn it.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .contact__title {
-    font-size: clamp(3.6rem, 13vw, 12rem);
-    margin-bottom: 2.5rem;
-  }
   .contact__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: 3rem;
-    align-items: end;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    min-height: 74vh;
+  }
+  .contact__main {
+    align-self: center;
+  }
+  .contact__title {
+    font-size: clamp(3.4rem, 9vw, 8.6rem);
+    margin-bottom: 1.8rem;
   }
   .contact__email {
-    display: inline-flex;
-    gap: 0.4em;
-    align-items: baseline;
-    font-size: clamp(1.6rem, 3.6vw, 3.2rem);
-    text-decoration: none;
-    word-break: break-all;
+    display: inline-block;
+    font-size: clamp(1.6rem, 3.1vw, 2.9rem);
+    line-height: 1.1;
+    color: var(--lime);
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+  }
+  .contact__email:hover {
+    color: var(--lime-hot);
   }
   .contact__list {
     list-style: none;
-    margin: 0;
+    margin: 2.4rem 0 0;
     padding: 0;
+    max-width: 30rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 2rem;
   }
   .contact__list a {
-    display: flex;
-    align-items: baseline;
-    gap: 0.8rem;
+    display: grid;
     padding-block: 0.7rem;
     text-decoration: none;
     color: var(--cream);
-  }
-  .contact__dots {
-    flex: 1;
-    border-bottom: 1px dotted var(--hair);
-    transform: translateY(-0.25em);
+    border-top: 1px solid var(--hair-soft);
+    line-height: 1.35;
   }
   .contact__handle {
     color: var(--cream-dim);
+    font-size: 0.9rem;
   }
-  .contact__list a:hover .contact__handle,
+  .contact__list a:hover :is(span, .contact__handle),
   .contact__list a:focus-visible .contact__handle {
     color: var(--lime);
   }
+  .contact__globe {
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .contact__globe:active {
+    cursor: grabbing;
+  }
+  .contact__globe p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--cream-dim);
+  }
+  .contact__still {
+    position: static;
+    align-self: center;
+    height: auto;
+    max-width: 34rem;
+    image-rendering: auto;
+    pointer-events: none;
+  }
+  :global(html.gl-live) .contact__still,
+  :global(html:not(.gl-live)) .contact__globe p {
+    display: none;
+  }
+  :global(html:not(.gl-live)) .contact__globe {
+    cursor: auto;
+  }
   @media (max-width: 980px) {
     .contact__grid {
+      gap: 1.8rem;
       grid-template-columns: 1fr;
+    }
+    .contact__globe {
+      grid-row: 1;
+      height: min(52svh, 108vw);
     }
   }
 </style>

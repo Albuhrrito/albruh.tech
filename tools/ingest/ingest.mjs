@@ -1,7 +1,7 @@
 /* The only door from the private folder into the repo.
    Re-encodes every image from decoded pixels (no EXIF/XMP/ICC), caps the size, writes a 1-bit
    three-ink "twin" for the develop effect, and copies the photo EXIF whitelist.
-   Usage: node tools/ingest/ingest.mjs   (private folder: see tools/lib/private.mjs) */
+   Usage: node tools/ingest/ingest.mjs [project ...]   (no names: everything; private folder: see tools/lib/private.mjs) */
 import sharp from 'sharp';
 import { readdirSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -33,7 +33,9 @@ async function master(src, dst, maxW = 2400) {
 }
 
 const PROJECTS = { 'never-touch-grass': 'never-touch-grass', 'clipping-suite': 'clipping-suite', bertstechguy: 'bertstechguy', bertsbank: 'bertsbank', poketrader: 'poketrader' };
+const only = process.argv.slice(2);
 for (const [capId, slug] of Object.entries(PROJECTS)) {
+  if (only.length && !only.includes(slug)) continue;
   const dir = path.join(CAP, capId);
   if (!existsSync(dir)) continue;
   const dest = path.join(root, 'src/content/projects', slug);
@@ -48,7 +50,7 @@ for (const [capId, slug] of Object.entries(PROJECTS)) {
 }
 
 const pdir = path.join(CAP, 'photography');
-if (existsSync(path.join(pdir, 'photos.json'))) {
+if (!only.length && existsSync(path.join(pdir, 'photos.json'))) {
   const dest = path.join(root, 'src/assets/photos');
   rmSync(dest, { recursive: true, force: true });
   mkdirSync(dest, { recursive: true });

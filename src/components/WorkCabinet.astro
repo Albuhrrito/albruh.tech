@@ -5,10 +5,9 @@ const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section class="section cab" id="work" aria-labelledby="work-title" data-cabinet>
+<section class="section cab" id="work" data-earth="work" aria-labelledby="work-title" data-cabinet>
   <div class="wrap">
-    <header class="section-head mono">
-      <span class="num">03</span><h2 class="name" id="work-title">Work</h2><span class="folio">Eleven projects · abstract drawings</span>
+    <header class="section-head"><h2 class="name" id="work-title">Work</h2><span class="folio">Eleven projects · abstract drawings</span>
     </header>
   </div>
   <div class="cab__track" data-cab-track>
@@ -16,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="wrap cab__grid">
         <div class="cab__left">
           <p class="display cab__intro" data-split>
-            Most of my work isn't public, so each project gets an <em>abstract drawing</em> instead of a screenshot.
+            Most of my work isn't public, so each project gets an abstract drawing instead of a screenshot.
           </p>
           <ol class="cab__index">
             {
@@ -28,7 +27,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
                     <Tier tier={w.data.tier} compact />
                   </a>
                   <div class="cab__mobile">
-                    <img src={`/gl/specimens/${w.data.specimen}.png`} alt="" width="400" height="320" loading="lazy" class="cab__thumb" />
+                    <div class="slot cab__thumb" data-gl="specimen" data-specimen={w.data.specimen}>
+                      <img class="slot__poster" src={`/gl/specimens/${w.data.specimen}.png`} alt="" width="800" height="640" loading="lazy" />
+                    </div>
                     <p>{w.data.summary}</p>
                     <Tier tier={w.data.tier} label={w.data.label} />
                   </div>
@@ -47,7 +48,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="cab__right">
           <figure class="plate cab__plate">
             <div class="plate__frame">
-              <div class="slot cab__slot" data-gl="specimen" data-specimen="W01">
+              <div class="slot cab__slot" data-earth-at data-gl="specimen" data-specimen="W01">
                 <img class="slot__poster" src="/gl/specimens/W01.png" alt="" width="800" height="640" />
               </div>
             </div>
@@ -135,14 +136,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: none;
   }
   .cab__plate {
-    max-width: min(640px, calc((100vh - var(--nav-h) - 15rem) * 1.25));
+    max-width: min(44rem, calc((100vh - var(--nav-h) - 15rem) * 1.25));
     margin-inline: auto;
   }
   .cab__slot {
     aspect-ratio: 5 / 4;
   }
   .cab__detail {
-    max-width: 640px;
+    max-width: 44rem;
     margin: 1.4rem auto 0;
     min-height: 9rem;
   }
@@ -178,13 +179,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
       color: var(--cream-dim);
     }
     .cab__thumb {
-      width: 100%;
-      height: auto;
       aspect-ratio: 5 / 4;
-      object-fit: contain;
-      image-rendering: pixelated;
       margin-bottom: 0.8rem;
-      background: rgba(17, 36, 26, 0.5);
+      touch-action: pan-y;
     }
   }
   :global(html.motion-off) .cab__track {

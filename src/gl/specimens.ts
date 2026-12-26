@@ -102,7 +102,7 @@ void main() {
   // atmospheric depth: farther surfaces sit darker, so overlapping forms separate
   tone *= mix(1.0, 0.72, smoothstep(uCamDist - 1.2, uCamDist + 2.2, t));
   vec3 s = surf(p, n, h.y, tone);
-  vec4 c = inks(s.x, s.z, 1.0, cell);
+  vec4 c = inks(s.x, s.z, cell);
   if (c.a <= 0.0) discard;
   if (s.y > 0.5) c.rgb = s.y > 1.5 ? uLimeHot : uLime;
   fragColor = c;

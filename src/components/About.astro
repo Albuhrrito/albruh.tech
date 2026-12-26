@@ -4,57 +4,61 @@ import about from '~/assets/portrait/about.jpg';
 import { SITE } from '~/data/site';
 const toolkit = [
   'Python', 'C++', 'C#', 'TypeScript', 'Java', 'React', 'Angular', 'FastAPI', 'Node.js',
-  'LangChain · LangGraph · LangSmith', 'Claude Code', 'Claude & OpenAI APIs',
+  'LangChain · LangGraph · LangSmith', 'Claude Code', 'Codex', 'Claude & OpenAI APIs',
   'Unreal Engine 5', 'Unity', 'Godot', 'Blender', 'WebGL', 'Docker', 'Linux', 'Git', 'Cloudflare', 'Adobe CC',
 ];
 ---
 
-<section class="section about" id="about" aria-labelledby="about-title">
-  <div class="wrap">
-    <header class="section-head mono">
-      <span class="num">01</span><span class="name">About</span><span class="folio">Who I am</span>
+<section class="section about" id="about" aria-labelledby="about-title" data-earth="about">
+  <div class="wrap about__open">
+    <header class="section-head">
+      <span class="name">About</span>
     </header>
-    <div class="about__grid">
-      <figure class="plate about__plate" data-reveal>
-        <div class="plate__frame">
-          <Image src={about} alt="Albert Youssef standing with arms crossed, smiling, on a campus plaza under trees." widths={[400, 640, 900]} sizes="(min-width: 981px) 30vw, 88vw" class="about__img" />
-        </div>
-        <figcaption><span>Plate 2 · Full frame</span><span>Fujifilm X-T5 · 85 mm · f/2.8</span></figcaption>
-      </figure>
-      <div class="about__text">
-        <h2 id="about-title" class="display about__title" data-split>
-          I like building the AI tools that take the <em>busywork</em> out of engineering.
-        </h2>
-        <div class="about__cols">
-          <p>
-            I'm an AI software engineer in Irvine, California. Day to day that means LLM pipelines, FastAPI services, agent
-            workflows and Unreal Engine tooling, where you describe what you want in a sentence and get a working prototype
-            back. Most of it exists so nobody has to do the same manual setup twice.
-          </p>
-          <p>
-            Before that I was the lead founding AI developer at Level-1: you describe a game and a team of agents writes the
-            whole thing in Godot. I finished my B.S. in Software Engineering at UC Irvine in December 2025, and I still do
-            research there at BIASLab. Outside of work: Eagle Scout, eight years of building and fixing computers, and I speak
-            English and Arabic.
-          </p>
-        </div>
-        <p class="mono about__label">Toolkit</p>
-        <ul class="chips">{toolkit.map((t) => <li>{t}</li>)}</ul>
-        <div class="about__cta">
-          <a class="btn btn--solid" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload data-magnetic>Resume <span class="arrow" aria-hidden="true">↗</span></a>
-          <a class="btn" href="#contact" data-magnetic>Get in touch <span class="arrow" aria-hidden="true">→</span></a>
-        </div>
+    <h2 id="about-title" class="display about__title" data-split>
+      I like building AI that takes the busywork off someone's plate.
+    </h2>
+  </div>
+  <div class="wrap about__grid" data-earth="story">
+    <figure class="plate about__plate" data-reveal>
+      <div class="plate__frame tilt" data-tilt>
+        <Image src={about} alt="Albert Youssef standing with arms crossed, smiling, on a campus plaza under trees." widths={[400, 640, 900]} sizes="(min-width: 981px) 32vw, 88vw" class="about__img" />
+      </div>
+    </figure>
+    <div class="about__text">
+      <p class="lead">
+        Right now I build AI tools for simulation teams: LLM pipelines, FastAPI services and Unreal Engine tooling where
+        you describe what you want in a sentence and get a working prototype back. It cut manual setup and scene building
+        by about 60%, and prototypes now turn around roughly three times faster.
+      </p>
+      <p class="muted">
+        A lot of the job happens away from the code. I present live to partner teams, act as their main technical contact,
+        package things so they run on someone else's machine, and write the guide that goes with them.
+      </p>
+      <p class="muted">
+        Before that I was the lead founding AI developer at Level-1, where you describe a game and a team of agents writes
+        the whole thing in Godot. I finished my B.S. in Software Engineering at UC Irvine in December 2025, and I still do
+        research there at BIASLab. Outside of work: Eagle Scout, eight years of building and fixing computers, and I speak
+        English and Arabic.
+      </p>
+      <h3 class="about__label">Toolkit</h3>
+      <ul class="chips">{toolkit.map((t) => <li>{t}</li>)}</ul>
+      <div class="about__cta">
+        <a class="btn btn--solid" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload data-magnetic>Resume</a>
+        <a class="btn" href="#contact" data-magnetic>Get in touch</a>
       </div>
     </div>
   </div>
 </section>
 
 <style>
+  .about__open {
+    min-height: 92vh;
+  }
   .about__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
     gap: clamp(2rem, 6vw, 6rem);
-    align-items: start;
+    align-items: center;
   }
   .about__img {
     width: 100%;
@@ -63,20 +67,17 @@ const toolkit = [
     object-fit: cover;
   }
   .about__title {
-    font-size: clamp(2rem, 4vw, 3.6rem);
-    max-width: 18ch;
-    margin-bottom: 2rem;
+    font-size: clamp(2.5rem, 6vw, 5.8rem);
+    max-width: 11.5ch;
+    text-wrap: balance;
   }
-  .about__cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem 2.5rem;
-    color: var(--cream-dim);
-    margin-bottom: 2rem;
+  .about__text {
+    max-width: 62ch;
   }
   .about__label {
+    font-weight: 600;
     color: var(--lime);
-    margin-bottom: 0.8rem;
+    margin: 1.8rem 0 0.8rem;
   }
   .about__cta {
     display: flex;
@@ -84,13 +85,19 @@ const toolkit = [
     gap: 0.8rem;
     margin-top: 2.2rem;
   }
+  :global(html:not(.gl-live)) .about__open {
+    min-height: 0;
+    margin-bottom: 3.5rem;
+  }
   @media (max-width: 980px) {
-    .about__grid,
-    .about__cols {
+    .about__open {
+      min-height: 92svh;
+    }
+    .about__grid {
       grid-template-columns: 1fr;
     }
     .about__plate {
-      max-width: 420px;
+      max-width: 26rem;
     }
   }
 </style>

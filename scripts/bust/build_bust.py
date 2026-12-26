@@ -1,17 +1,19 @@
 """Portrait -> dithered bust assets. Runs fully offline.
 
 Inputs come from the private folder outside the repo (ALBRUH_PRIVATE or the untracked .albruh.local.json):
-  <private>/<portrait>                                   the source photograph ("portrait" key, or ALBRUH_PORTRAIT)
+  <private>/<portrait>                                   the hero photograph ("portrait" key, or ALBRUH_PORTRAIT)
+  <private>/<about>                                      optional: the photograph in the About section ("about" key)
   <private>/models/onnx-community__depth-anything-v2-small/onnx/model.onnx  (Apache-2.0)
   <private>/models/Xenova__modnet/onnx/model.onnx                          (Apache-2.0)
 
-Public outputs (metadata-free): public/gl/bust-tone.png, bust-geo.png, bluenoise.png, poster-*.png,
+Public outputs (metadata-free): public/gl/bust-maps.webp, bust-depth.webp, bluenoise.png, poster-*.png,
 src/assets/portrait/bust-photo.jpg and about.jpg. Review artefacts go to <private>/work/ only.
 
 Run:  python -I scripts/bust/build_bust.py
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -41,24 +43,26 @@ def _private_dir(root):
 
 PRIVATE = _private_dir(ROOT)
 SRC = PRIVATE / (os.environ.get("ALBRUH_PORTRAIT") or _local_config(ROOT).get("portrait") or "source/portrait.jpg")
+ABOUT_SRC = _local_config(ROOT).get("about")
 MODELS = PRIVATE / "models"
 WORK = PRIVATE / "work"
 OUT_GL = ROOT / "public" / "gl"
 OUT_IMG = ROOT / "src" / "assets" / "portrait"
 
-# Crop boxes in source pixels (5152 x 7728). Bust: 4:5 head-and-shoulders ending above the forearms.
-BUST_BOX = (1180, 1650, 3820, 4950)
+# Crop boxes in source pixels. Bust (4076 x 6114): 4:5 head-and-shoulders ending above the forearms.
+BUST_BOX = (153, 612, 3910, 5308)
+# About (5152 x 7728)
 ABOUT_BOX = (450, 1250, 4750, 6983)  # 3:4, includes crossed arms and foliage
 
-TEX_W, TEX_H = 512, 640
+TEX_W, TEX_H = 768, 960
+GEO_W, GEO_H = 256, 320  # the geometry is smooth, so it needs few samples (but fine steps, see below)
+K = TEX_W / 512  # filter radii below were tuned at 512 px wide
 # face pass, as fractions of the bust crop
-FACE_BOX = (0.27, 0.07, 0.73, 0.55)
+FACE_BOX = (0.22, 0.04, 0.78, 0.55)
 
-PALETTE = {
-    "ink": (15, 31, 22),
-    "lime": (197, 221, 106),
-    "cream": (233, 227, 207),
-}
+# Six inks, dark to light (the default palette's --r0..--r5). The blue channel rises monotonically, which is
+# what lets the page recolour the posters for the other palettes with one SVG filter.
+RAMP = [(15, 31, 22), (30, 61, 43), (63, 110, 69), (127, 160, 79), (197, 221, 106), (233, 227, 207)]
 
 
 def load_srgb(path: Path) -> Image.Image:
@@ -102,6 +106,18 @@ def run_depth(img: Image.Image, size: tuple[int, int]) -> np.ndarray:
     return d.astype(np.float32)
 
 
+def cached(name: str, img: Image.Image, fn) -> np.ndarray:
+    """Model passes take most of the time and only change with the photo: keep them in the private work folder."""
+    key = hashlib.sha1(img.tobytes()).hexdigest()[:12]
+    f = WORK / "cache" / f"{name}-{key}.npy"
+    if f.exists():
+        return np.load(f)
+    out = fn(img)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    np.save(f, out)
+    return out
+
+
 def gauss(a: np.ndarray, radius: float) -> np.ndarray:
     return cv2.GaussianBlur(a.astype(np.float32), (0, 0), sigmaX=radius, borderType=cv2.BORDER_REFLECT)
 
@@ -111,18 +127,34 @@ def resize_f(a: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     return cv2.resize(a.astype(np.float32), size, interpolation=interp)
 
 
-def box(a: np.ndarray, r: int) -> np.ndarray:
-    return cv2.boxFilter(a.astype(np.float32), -1, (2 * r + 1, 2 * r + 1), borderType=cv2.BORDER_REFLECT)
+def fill(a: np.ndarray, keep: np.ndarray) -> np.ndarray:
+    """Replace everything outside `keep` with a smooth continuation of what is inside (pull-push)."""
+    a, w = a.astype(np.float32) * keep, keep.astype(np.float32)
+    pyr = [(a, w)]
+    while min(pyr[-1][0].shape) > 2:
+        pa, pw = pyr[-1]
+        size = ((pa.shape[1] + 1) // 2, (pa.shape[0] + 1) // 2)
+        pyr.append((cv2.resize(pa, size, interpolation=cv2.INTER_AREA), cv2.resize(pw, size, interpolation=cv2.INTER_AREA)))
+    out = pyr[-1][0] / np.maximum(pyr[-1][1], 1e-6)
+    for pa, pw in reversed(pyr[:-1]):
+        up = cv2.resize(out, (pa.shape[1], pa.shape[0]), interpolation=cv2.INTER_LINEAR)
+        out = pa + up * (1 - np.clip(pw, 0, 1))
+    return out
 
 
-def guided(guide: np.ndarray, src: np.ndarray, r: int, eps: float) -> np.ndarray:
-    """He et al. guided filter: smooths src while keeping the edges present in guide."""
-    mi, ms = box(guide, r), box(src, r)
-    cov = box(guide * src, r) - mi * ms
-    var = box(guide * guide, r) - mi * mi
-    a = cov / (var + eps)
-    b = ms - a * mi
-    return box(a, r) * guide + box(b, r)
+def limit_slope(a: np.ndarray, step: float) -> np.ndarray:
+    """Raise the ground behind every drop until nothing is steeper than `step` per texel, so no part of the mesh
+    can fold over another at the angles the camera reaches. Nearer surfaces keep their shape."""
+    out = a.astype(np.float32).copy()
+    diag = step * 1.41421
+    k = np.ones((3, 3), np.uint8)
+    cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+    for _ in range(160):
+        nxt = np.maximum(out, np.maximum(cv2.dilate(out, cross) - step, cv2.dilate(out, k) - diag))
+        if float((nxt - out).max()) < 1e-5:
+            break
+        out = nxt
+    return out
 
 
 def align(d: np.ndarray, ref: np.ndarray, mask: np.ndarray) -> np.ndarray:
@@ -179,7 +211,7 @@ def shoulder(x: np.ndarray, knee: float = 0.6, top: float = 0.9) -> np.ndarray:
     return np.where(x > knee, knee + span * (1 - np.exp(-over / span)), x)
 
 
-def shade(tone, detail, depth, nx, ny, light=(-0.5, -0.45, 0.85)) -> np.ndarray:
+def shade(tone, detail, nx, ny, light=(-0.5, -0.45, 0.85)) -> np.ndarray:
     # normals here are y-down (image rows), so a negative ly puts the light above, as at runtime
     """Numpy port of the runtime lighting (BUST_FS) for the static poster (directional key light)."""
     lx, ly, lz = light
@@ -195,10 +227,11 @@ def shade(tone, detail, depth, nx, ny, light=(-0.5, -0.45, 0.85)) -> np.ndarray:
 
 
 def dither_ink(tone: np.ndarray, matte: np.ndarray, bn: np.ndarray) -> np.ndarray:
-    """4 inks: 0 transparent, 1 ink, 2 lime, 3 cream. Same rule as composite.frag."""
+    """Index 0 is transparent, 1..6 are the inks. Same rule as inks() in glsl.ts."""
     h, w = tone.shape
     th = np.tile(bn, (h // bn.shape[0] + 1, w // bn.shape[1] + 1))[:h, :w]
-    q = np.clip(np.floor(tone * 2.0 + th), 0, 2).astype(np.uint8) + 1
+    n = len(RAMP) - 1
+    q = np.clip(np.floor(tone * n + th), 0, n).astype(np.uint8) + 1
     # silhouette dissolves into grain at the edge
     th2 = np.roll(th, (37, 61), axis=(0, 1))
     body = matte > (0.15 + 0.7 * th2)
@@ -207,7 +240,7 @@ def dither_ink(tone: np.ndarray, matte: np.ndarray, bn: np.ndarray) -> np.ndarra
 
 
 def ink_image(q: np.ndarray) -> Image.Image:
-    pal = [0, 0, 0] + list(PALETTE["ink"]) + list(PALETTE["lime"]) + list(PALETTE["cream"])
+    pal = [0, 0, 0] + [v for c in RAMP for v in c]
     im = Image.fromarray(q, mode="P")
     im.putpalette(pal + [0] * (768 - len(pal)))
     im.info["transparency"] = 0
@@ -225,10 +258,9 @@ def main() -> int:
     full = load_srgb(SRC)
     print("source", full.size)
     bust = full.crop(BUST_BOX)
-    about = full.crop(ABOUT_BOX)
 
     # --- matte -------------------------------------------------------------------------------
-    raw = resize_f(run_modnet(bust), (TEX_W, TEX_H))  # subject matte, no fades
+    raw = resize_f(cached("matte", bust, run_modnet), (TEX_W, TEX_H))  # subject matte, no fades
     # cover: what the dither shows. The lower body and the sides dissolve into grain (cover only, not depth)
     yy = np.linspace(0, 1, TEX_H, dtype=np.float32)[:, None]
     fade = np.clip((0.97 - yy) / (0.97 - 0.66), 0, 1)
@@ -241,68 +273,86 @@ def main() -> int:
     rgb = np.asarray(bust.resize((TEX_W, TEX_H), Image.LANCZOS), dtype=np.float32) / 255.0
     lum = rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
 
-    # --- depth: three passes fused -------------------------------------------------------------
-    # whole bust at two scales, plus a tight face crop so the features get real resolution
-    d_lo = resize_f(run_depth(bust, (518, 644)), (TEX_W, TEX_H))
-    d_hi = align(resize_f(run_depth(bust, (1036, 1288)), (TEX_W, TEX_H)), d_lo, msk)
+    # --- depth ---------------------------------------------------------------------------------
+    # Two maps with two jobs. GEOMETRY moves the mesh and casts shadows: it must be smooth, or thin things (curls,
+    # shirt stripes, the glasses) turn into spikes when the head turns. RELIEF only bends the light (normals).
+    d_lo = resize_f(cached("depth-lo", bust, lambda i: run_depth(i, (518, 644))), (TEX_W, TEX_H))
+    d_hi = align(resize_f(cached("depth-hi", bust, lambda i: run_depth(i, (1036, 1288))), (TEX_W, TEX_H)), d_lo, msk)
+    inside = cv2.erode((raw > 0.92).astype(np.float32), np.ones((5, 5), np.uint8))
+    lo, hi = np.percentile(d_lo[msk], [1, 99.5])
+    d_lo, d_hi = (d_lo - lo) / (hi - lo), (d_hi - lo) / (hi - lo)
+
+    # continue the subject past its own outline: without this the depth falls off a cliff at the silhouette and
+    # the last column of pixels is smeared across the drop. The matte does the cutting out, not the depth.
+    solid = fill(0.5 * (d_lo + d_hi), inside)
+    # opening removes ridges thinner than the brush (frames, single curls), the blur takes the steps it leaves
+    brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(9 * K) + 1,) * 2)
+    geo = gauss(cv2.morphologyEx(solid, cv2.MORPH_OPEN, brush), 4 * K)
+    # the forearms sit far in front of the face: flatten that slope, spend the range on the head
+    wide = gauss(geo, 70 * K)
+    geo = 0.32 * wide + (geo - wide) * 1.7
+    # and turn the outline away from the viewer, so the head reads as round
+    dist = cv2.distanceTransform((raw > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    geo = geo - 0.16 * gauss(np.exp(-dist / (22 * K)), 5 * K)
+    geo = limit_slope(geo, 0.0042)
+    geo = gauss(geo, 2 * K)
+    lo, hi = np.percentile(geo[msk], [0.5, 99.8])
+    geo = np.clip((geo - lo) / (hi - lo + 1e-6), 0, 1)
+
+    # relief: a tight face crop gives the features real resolution; keep only its middle frequencies
     bw, bh = bust.size
     fx0, fy0, fx1, fy1 = (int(FACE_BOX[0] * bw), int(FACE_BOX[1] * bh), int(FACE_BOX[2] * bw), int(FACE_BOX[3] * bh))
     face = bust.crop((fx0, fy0, fx1, fy1))
     fw, fh = face.size
-    tw = 14 * round(840 / 14)
-    th = 14 * round(840 * fh / fw / 14)
-    d_face_c = run_depth(face, (tw, th))
-    # place the face pass into texture space
+    d_face_c = cached("depth-face", face, lambda i: run_depth(i, (840, 14 * round(840 * fh / fw / 14))))
     tx0, ty0 = round(fx0 / bw * TEX_W), round(fy0 / bh * TEX_H)
     tx1, ty1 = round(fx1 / bw * TEX_W), round(fy1 / bh * TEX_H)
-    d_face = d_hi.copy()
-    d_face[ty0:ty1, tx0:tx1] = resize_f(d_face_c, (tx1 - tx0, ty1 - ty0))
     fmask = np.zeros_like(d_lo)
     fmask[ty0:ty1, tx0:tx1] = 1
-    inner = (fmask > 0) & msk
-    # fit the crop pass to d_hi inside the box, and only replace the box: outside stays exactly d_hi
-    d_face_al = align(d_face, d_hi, inner)
     d_face = d_hi.copy()
-    d_face[ty0:ty1, tx0:tx1] = d_face_al[ty0:ty1, tx0:tx1]
-    fmask = gauss(cv2.erode(fmask, np.ones((25, 25), np.uint8)), 10)
+    d_face[ty0:ty1, tx0:tx1] = resize_f(d_face_c, (tx1 - tx0, ty1 - ty0))
+    al = align(d_face, d_hi, (fmask > 0) & msk)
+    d_face = np.where(fmask > 0, al, d_hi)
+    fmask = gauss(cv2.erode(fmask, np.ones((37, 37), np.uint8)), 10 * K)
 
-    # low frequencies from the whole-bust pass, edge-aware so the jaw, hair and collar stay crisp
-    base = guided(lum, gauss(d_lo, 3), 10, 2e-3)
-    det_hi = d_hi - gauss(d_hi, 6)
-    det_face = d_face - gauss(d_face, 6)
-    depth = base + det_hi * 0.8 * (1 - fmask) + det_face * 1.1 * fmask
-    # the crossed arms sit far in front of the face; compress that large-scale slope so the
-    # relief budget goes to the head's own forms (brow, nose, cheeks, jaw)
-    big = guided(lum, gauss(depth, 30), 16, 5e-3)
-    depth = 0.4 * big + (depth - big) * 1.6
-    lo, hi = np.percentile(depth[msk], [1, 99.5])
-    depth = np.clip((depth - lo) / (hi - lo + 1e-6), 0, 1)
-    # volume prior: soft inflation from the matte rounds the silhouette instead of a cliff edge
-    infl = gauss(raw, 14)
-    infl = np.clip(infl / (infl.max() + 1e-6), 0, 1) ** 0.5
-    depth = (0.78 * depth + 0.22 * infl) * np.clip(gauss(raw, 2.5) * 1.1, 0, 1)
-    depth = guided(lum, depth, 2, 1e-3)
-    depth = np.clip(depth, 0, 1)
+    def band(d: np.ndarray) -> np.ndarray:
+        f = fill(d, inside)
+        # soft limit: the big steps (jaw against hair) would otherwise print as outlines
+        return 0.022 * np.tanh((gauss(f, 1.1 * K) - gauss(f, 9 * K)) / 0.022)
 
-    # normals: geometry from depth, plus a gentle micro-relief from luminance (brows, nose, lips, beard)
-    micro = (gauss(lum, 1.0) - gauss(lum, 5.0)) * raw
-    gy, gx = np.gradient(depth * 34.0 + micro * 2.2)
+    relief = (band(d_hi) * (1 - fmask) + band(d_face) * fmask) * raw
+    # a little of the photograph's own texture (strands, brows, lips, stubble), but not the shirt's stripes
+    shirt = gauss(np.clip((rgb[..., 2] - rgb[..., 0] - 0.05) * 9, 0, 1), 4 * K)
+    micro = (gauss(lum, 1.1 * K) - gauss(lum, 5.0 * K)) * raw * (1 - shirt)
+    gy, gx = np.gradient(geo * 62.0 * K + relief * 30.0 * K + micro * 2.0 * K)
     nrm = np.sqrt(gx * gx + gy * gy + 1.0)
     nx, ny = -gx / nrm, -gy / nrm
+    print("steepest geometry, depth per texel", float(np.hypot(*np.gradient(geo)).max()).__round__(4))
 
     # --- tone: an albedo with the photo's own lighting partly removed ----------------------------
-    lum_s = gauss(lum, 0.8)
-    delit = lum_s / (gauss(lum_s, 34) + 0.25)
-    clahe = cv2.createCLAHE(clipLimit=1.6, tileGridSize=(6, 8))
-    loc = clahe.apply((np.clip(delit / (delit[msk].max() + 1e-6), 0, 1) * 255).astype(np.uint8)).astype(np.float32) / 255
-    # baked cavity occlusion from the depth (eye sockets, under the nose and jaw read as recessed)
-    cav = np.clip((depth - gauss(depth, 9)) * 6.0, -1, 0.4)
-    alb = loc * (1 + 0.55 * cav)
+    # clean the edge first: half-covered cells and the gaps between curls still hold the bright garden. Take the
+    # nearest solid subject tone there instead (skin is exempt: an ear can sit close to the outline)
+    near = fill(lum, (raw > 0.97) & (lum < 0.3) & (yy < 0.6))
+    skin = gauss(np.clip((rgb[..., 0] / (rgb[..., 1] + 0.02) - 1.2) * 8, 0, 1), 1.5 * K)
+    rim = np.exp(-cv2.distanceTransform((raw > 0.97).astype(np.uint8), cv2.DIST_L2, 5) / (7 * K))
+    rim = np.clip(rim * 1.3, 0, 1) * (1 - skin) * np.clip((0.56 - yy) / 0.03, 0, 1)
+    lum = lum + (np.minimum(lum, near + 0.012) - lum) * rim
+    lum_s = gauss(lum, 0.7 * K)
+    # light estimated from the subject only, so the bright garden does not leave a halo round the hair
+    delit = lum_s / (gauss(fill(lum_s, inside), 34 * K) + 0.25)
+    clahe = cv2.createCLAHE(clipLimit=1.3, tileGridSize=(4, 5))
+    loc = clahe.apply((np.clip(delit / (np.percentile(delit[msk], 99.7) + 1e-6), 0, 1) * 255).astype(np.uint8)).astype(np.float32) / 255
+    loc = 0.45 * loc + 0.55 * np.clip(delit / np.percentile(delit[msk], 99.7), 0, 1.1)
+    # recesses (eye sockets, under the nose and jaw) read a touch darker
+    cav = np.clip(relief * 9.0 + (geo - gauss(geo, 9 * K)) * 5.0, -0.8, 0.35)
+    alb = loc * (1 + 0.45 * cav)
     # distribute into the inks: shadows -> ink, most of the face in lime, only true highlights cream
-    p = np.percentile(alb[msk], [2, 50, 98])
-    alb = np.interp(alb, p, [0.06, 0.5, 0.82])
+    # (the top of the range is set on the skin, so cheeks and forehead keep their modelling)
+    p2, p50 = np.percentile(alb[msk], [2, 50])
+    f50, f97 = np.percentile(alb[msk & (skin > 0.6)], [55, 97])
+    alb = np.interp(alb, [p2, p50, max(f50, p50 + 0.02), f97, f97 * 1.25], [0.05, 0.44, 0.58, 0.8, 0.9])
     tone = np.clip(alb, 0, 1)
-    detail = np.clip(0.5 + (lum_s - gauss(lum_s, 3.0)) * 2.2, 0, 1)
+    detail = np.clip(0.5 + (lum_s - gauss(lum_s, 3.0 * K)) * 2.2, 0, 1)
     print("tone pct (subject)", np.percentile(tone[msk], [5, 25, 50, 75, 95]).round(2))
 
     # background colours (palette check): mean of the defocused foliage outside the matte
@@ -314,12 +364,16 @@ def main() -> int:
     def u8(a: np.ndarray) -> np.ndarray:
         return (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
 
-    tone_img = np.stack([u8(tone), u8(matte), u8(detail)], -1)
-    clean_save(Image.fromarray(tone_img, "RGB"), OUT_GL / "bust-tone.png", optimize=True)
-    geo_img = np.stack([u8(depth), u8(nx * 0.5 + 0.5), u8(ny * 0.5 + 0.5)], -1)
-    clean_save(Image.fromarray(geo_img, "RGB"), OUT_GL / "bust-geo.png", optimize=True)
+    # five greyscale layers stacked in one image. Not packed into R, G and B: lossy WebP shares colour between
+    # neighbouring pixels, which smears one map into the next.
+    layers = [tone, matte, detail, nx * 0.5 + 0.5, ny * 0.5 + 0.5]
+    clean_save(Image.fromarray(np.concatenate([u8(a) for a in layers], 0)).convert("RGB"), OUT_GL / "bust-maps.webp", quality=90, method=6)
+    # geometry: 12 bits, lossless (8 bits shows up as terraces across the cheeks). R = high byte, G = low nibble
+    g12 = np.round(np.clip(resize_f(geo, (GEO_W, GEO_H)), 0, 1) * 4095).astype(np.uint16)
+    clean_save(Image.fromarray(np.stack([(g12 >> 4).astype(np.uint8), ((g12 & 15) << 4).astype(np.uint8), np.zeros_like(g12, np.uint8)], -1), "RGB"), OUT_GL / "bust-depth.webp", lossless=True, quality=100, method=6)
 
-    review = np.concatenate([np.stack([u8(tone)] * 3, -1), np.stack([u8(detail)] * 3, -1), np.stack([u8(depth)] * 3, -1), geo_img], 1)
+    nimg = np.stack([u8(nx * 0.5 + 0.5), u8(ny * 0.5 + 0.5), np.full_like(u8(nx), 200)], -1)
+    review = np.concatenate([np.stack([u8(tone)] * 3, -1), np.stack([u8(detail)] * 3, -1), np.stack([u8(geo)] * 3, -1), nimg], 1)
     Image.fromarray(review).save(WORK / "bust-textures.png")
 
     bn_path = OUT_GL / "bluenoise.png"
@@ -332,10 +386,12 @@ def main() -> int:
 
     # --- colour photos (published) ----------------------------------------------------------
     clean_save(bust.resize((1200, 1500), Image.LANCZOS), OUT_IMG / "bust-photo.jpg", quality=86, optimize=True, progressive=True)
-    clean_save(about.resize((1500, 2000), Image.LANCZOS), OUT_IMG / "about.jpg", quality=86, optimize=True, progressive=True)
+    if ABOUT_SRC:
+        about = load_srgb(PRIVATE / ABOUT_SRC).crop(ABOUT_BOX)
+        clean_save(about.resize((1500, 2000), Image.LANCZOS), OUT_IMG / "about.jpg", quality=86, optimize=True, progressive=True)
 
     # --- posters: cells per bust width ------------------------------------------------------
-    shaded = shade(tone, detail, depth, nx, ny)
+    shaded = shade(tone, detail, nx, ny)
     variants = {}
     for cells in (160, 224, 320):
         ch = cells * TEX_H // TEX_W

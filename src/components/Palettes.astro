@@ -1,0 +1,37 @@
+---
+/* Re-inks the static posters and 1-bit twins, which are stored in the default palette. Their blue channel rises
+   steadily from ink to cream, so it works as a tone index: copy it to all channels, then look the ink up. */
+import css from '~/styles/global.css?raw';
+
+const KEYS = ['ink', 'r1', 'r2', 'r3', 'lime', 'cream'];
+const block = (sel: string) => css.slice(css.indexOf(`${sel} {`)).split('}')[0];
+const read = (sel: string) =>
+  KEYS.map((k) => {
+    const hex = block(sel).match(new RegExp(`--${k}: #([0-9a-f]{6})`, 'i'))![1];
+    return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  });
+const from = read(':root').map((c) => c[2]);
+const N = 32;
+const table = (to: number[][], ch: number) =>
+  Array.from({ length: N + 1 }, (_, i) => {
+    const x = i / N;
+    let k = from.findIndex((f) => f >= x);
+    if (k <= 0) return to[k === 0 ? 0 : KEYS.length - 1][ch].toFixed(3);
+    const t = (x - from[k - 1]) / (from[k] - from[k - 1]);
+    return (to[k - 1][ch] + (to[k][ch] - to[k - 1][ch]) * t).toFixed(3);
+  }).join(' ');
+const sets = ['shirt', 'brick'].map((id) => ({ id, to: read(`:root[data-palette='${id}']`) }));
+---
+
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  {sets.map(({ id, to }) => (
+    <filter id={`ink-${id}`} color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix type="matrix" values="0 0 1 0 0  0 0 1 0 0  0 0 1 0 0  0 0 0 1 0" />
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues={table(to, 0)} />
+        <feFuncG type="table" tableValues={table(to, 1)} />
+        <feFuncB type="table" tableValues={table(to, 2)} />
+      </feComponentTransfer>
+    </filter>
+  ))}
+</svg>

@@ -17,7 +17,7 @@ const p = entry.data;
 const { Content } = await render(entry);
 ---
 
-<Base title={p.title} description={p.summary}>
+<Base earth="page" title={p.title} description={p.summary}>
   <article class="proj">
     <header class="wrap proj__head">
       <p class="mono proj__crumb"><a href="/#projects">Projects</a> / {p.kicker}</p>
@@ -51,7 +51,7 @@ const { Content } = await render(entry);
         </div>
         <figcaption>
           {p.cover ? <span class="tag">Captured</span> : <span class="tag" data-kind="illustrative">Illustrative · generated</span>}
-          <span>{p.cover ? 'Screenshot from a local build with demo data' : 'Abstract illustration · not the product'}</span>
+          <span>{p.cover ? 'Screenshot from a local build' : 'Abstract illustration · not the product'}</span>
         </figcaption>
       </figure>
     </div>
@@ -129,7 +129,7 @@ const { Content } = await render(entry);
   }
   .proj__slot {
     aspect-ratio: 16 / 9;
-    background: rgba(17, 36, 26, 0.45);
+    box-shadow: inset 0 0 0 1px var(--hair-soft);
   }
   .proj__body {
     display: grid;

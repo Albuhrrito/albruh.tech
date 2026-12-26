@@ -8,32 +8,45 @@ const links = [
   { href: '/#about', label: 'About' },
   { href: '/#contact', label: 'Contact' },
 ];
+const palettes = [
+  { id: 'garden', label: 'Garden green' },
+  { id: 'shirt', label: 'Shirt blue' },
+  { id: 'brick', label: 'Brick red' },
+];
 ---
 
 <header class="nav" data-nav>
   <div class="nav__inner">
     <a class="nav__brand" href="/" aria-label="albruh.tech, home">
       <span class="nav__mark" aria-hidden="true"></span>
-      <span class="mono">albruh.tech</span>
+      <span class="nav__name">albruh.tech</span>
     </a>
     <nav class="nav__links" aria-label="Primary">
       <ul>
-        {links.map((l) => <li><a href={l.href} class="mono">{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} >{l.label}</a></li>)}
       </ul>
     </nav>
     <div class="nav__tools">
-      <button class="nav__motion mono" type="button" data-motion-toggle aria-pressed="false">
+      <fieldset class="pal">
+        <legend class="visually-hidden">Color palette</legend>
+        {palettes.map((c, i) => (
+          <label class="pal__opt" data-swatch={c.id} title={c.label}>
+            <input type="radio" name="palette" value={c.id} checked={i === 0} data-palette-input />
+            <span class="visually-hidden">{c.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <button class="nav__motion" type="button" data-motion-toggle aria-pressed="false">
         <span class="nav__motion-dot" aria-hidden="true"></span><span data-motion-label>Motion on</span>
       </button>
-      <a class="nav__resume mono" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>Resume <span aria-hidden="true">↗</span></a>
-      <button class="nav__menu mono" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>Menu</button>
+      <a class="nav__resume" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>Resume <span aria-hidden="true">↗</span></a>
+      <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>Menu</button>
     </div>
   </div>
   <div class="nav__progress" aria-hidden="true"><i></i></div>
 </header>
 
 <p class="scrollmeta mono" aria-hidden="true" data-scrollmeta>
-  <span class="scrollmeta__n" data-sm-num>00</span>
   <span class="scrollmeta__name" data-sm-name>Top</span>
   <span class="scrollmeta__pct" data-sm-pct>0%</span>
 </p>
@@ -41,22 +54,24 @@ const links = [
 <dialog id="menu" class="menu" aria-label="Site menu" data-lenis-prevent>
   <div class="menu__inner">
     <div class="menu__top">
-      <span class="mono">Contents</span>
-      <button class="mono menu__close" type="button" data-menu-close>Close</button>
+      <span>Menu</span>
+      <button class="menu__close" type="button" data-menu-close>Close</button>
     </div>
-    <ol class="menu__list">
+    <ul class="menu__list">
       {
-        links.map((l, i) => (
+        links.map((l) => (
           <li>
             <a href={l.href} data-menu-link>
-              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
               <span class="display">{l.label}</span>
             </a>
           </li>
         ))
       }
-    </ol>
-    <a class="btn" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>Resume <span class="arrow" aria-hidden="true">↗</span></a>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href={SITE.resume} target="_blank" rel="noopener" data-astro-reload>Resume <span class="arrow" aria-hidden="true">↗</span></a>
+      <button class="btn" type="button" data-motion-toggle aria-pressed="false"><span class="nav__motion-dot" aria-hidden="true"></span><span data-motion-label>Motion on</span></button>
+    </div>
   </div>
 </dialog>
 
@@ -68,7 +83,7 @@ const links = [
     right: 0;
     bottom: 0;
     height: 1px;
-    background: rgba(169, 184, 160, 0.12);
+    background: var(--hair-soft);
   }
   .nav__progress i {
     position: absolute;
@@ -89,7 +104,7 @@ const links = [
     display: flex;
     gap: 0.7em;
     align-items: baseline;
-    font-size: 0.6rem;
+    font-size: 0.72rem;
     color: var(--cream-dim);
     pointer-events: none;
     opacity: 0;
@@ -98,7 +113,6 @@ const links = [
   :global(html.js) .scrollmeta.is-on {
     opacity: 1;
   }
-  .scrollmeta__n,
   .scrollmeta__pct {
     color: var(--lime);
   }
@@ -122,7 +136,9 @@ const links = [
     inset: 0 0 auto 0;
     z-index: var(--z-nav);
     height: var(--nav-h);
-    background: linear-gradient(to bottom, rgba(17, 36, 26, 0.92), rgba(17, 36, 26, 0.55) 70%, rgba(17, 36, 26, 0));
+    background: color-mix(in srgb, var(--bg-4) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
   .nav__inner {
     width: var(--page);
@@ -162,6 +178,67 @@ const links = [
     background: linear-gradient(var(--lime), var(--lime)) left bottom / 0 1px no-repeat;
     transition: background-size 0.35s var(--ease-out), color 0.25s;
   }
+  .nav__name {
+    font-weight: 600;
+    font-size: 1.02rem;
+  }
+  .nav__inner {
+    font-size: 0.92rem;
+  }
+  .nav button {
+    font: inherit;
+  }
+  /* three dots, each split into the ground and accent of the palette it switches to */
+  .pal {
+    display: flex;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pal__opt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 32px;
+    cursor: pointer;
+  }
+  .pal__opt input {
+    appearance: none;
+    margin: 0;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sw-a) 50%, var(--sw-b) 50%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--cream) 45%, transparent);
+    cursor: pointer;
+    transition: scale 0.3s var(--ease-out), box-shadow 0.3s;
+  }
+  .pal__opt:hover input {
+    scale: 1.15;
+  }
+  .pal__opt input:checked {
+    box-shadow: 0 0 0 2px var(--bg-4), 0 0 0 4px var(--cream);
+  }
+  .pal__opt input:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 5px;
+    border-radius: 50%;
+  }
+  .pal__opt[data-swatch='garden'] {
+    --sw-a: #3a7a4f;
+    --sw-b: #c5dd6a;
+  }
+  .pal__opt[data-swatch='shirt'] {
+    --sw-a: #3d63bd;
+    --sw-b: #ffc93c;
+  }
+  .pal__opt[data-swatch='brick'] {
+    --sw-a: #b04f3e;
+    --sw-b: #a9c8ff;
+  }
+  .nav__links a[aria-current],
   .nav__links a:hover,
   .nav__links a:focus-visible {
     color: var(--lime);
@@ -218,6 +295,7 @@ const links = [
     }
     /* without JavaScript the menu dialog cannot open: show the links instead */
     :global(html:not(.js)) .nav__menu,
+    :global(html:not(.js)) .pal,
     :global(html:not(.js)) .nav__motion {
       display: none;
     }
@@ -230,9 +308,40 @@ const links = [
       white-space: nowrap;
     }
   }
-  @media (max-width: 420px) {
-    .nav__motion [data-motion-label] {
+  @media (max-width: 480px) {
+    .nav__inner {
+      gap: 0.8rem;
+    }
+    .nav__tools {
+      gap: 0.6rem;
+    }
+    /* lives in the menu instead, with its label */
+    .nav__motion {
       display: none;
+    }
+    .pal__opt {
+      width: 36px;
+      height: 44px;
+    }
+    .pal__opt input {
+      width: 20px;
+      height: 20px;
+    }
+    .nav__menu {
+      min-height: 40px;
+      align-items: center;
+    }
+  }
+  @media (max-width: 350px) {
+    .nav__inner,
+    .nav__tools {
+      gap: 0.35rem;
+    }
+    .pal__opt {
+      width: 31px;
+    }
+    .nav__menu {
+      padding-inline: 0.7em;
     }
   }
 
@@ -248,7 +357,7 @@ const links = [
     color: var(--cream);
   }
   .menu::backdrop {
-    background: rgba(0, 0, 0, 0.5);
+    background: color-mix(in srgb, var(--ink) 60%, transparent);
   }
   .menu__inner {
     width: var(--page);
@@ -272,6 +381,14 @@ const links = [
     padding: 0.45em 1em;
     cursor: pointer;
   }
+  .menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .menu__foot button {
+    cursor: pointer;
+  }
   .menu__list {
     list-style: none;
     padding: 0;
@@ -284,9 +401,6 @@ const links = [
     padding-block: 0.6rem;
     border-bottom: 1px solid var(--hair-soft);
     text-decoration: none;
-  }
-  .menu__list .mono {
-    color: var(--lime);
   }
   .menu__list .display {
     font-size: clamp(2.4rem, 11vw, 4rem);

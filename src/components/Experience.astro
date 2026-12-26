@@ -20,10 +20,9 @@ const pos = (s: string | null) => {
 const years = Array.from({ length: endYear - 2023 + 1 }, (_, i) => 2023 + i);
 ---
 
-<section class="section exp" id="experience" aria-labelledby="exp-title" data-zone="experience">
+<section class="section exp" id="experience" data-earth="experience" aria-labelledby="exp-title" data-zone="experience">
   <div class="wrap">
-    <header class="section-head mono">
-      <span class="num">02</span><h2 class="name" id="exp-title">Experience</h2><span class="folio">2023 to now</span>
+    <header class="section-head"><h2 class="name" id="exp-title">Experience</h2><span class="folio">2023 to now</span>
     </header>
 
     <ol class="ledger">
@@ -107,7 +106,7 @@ const years = Array.from({ length: endYear - 2023 + 1 }, (_, i) => 2023 + i);
   .axis {
     margin: 3.5rem 0 0;
     padding: 1.2rem 1.2rem 1.4rem;
-    background: rgba(17, 36, 26, 0.55);
+    background: var(--well);
     border: 1px solid var(--hair-soft);
   }
   .axis__years {
@@ -115,7 +114,7 @@ const years = Array.from({ length: endYear - 2023 + 1 }, (_, i) => 2023 + i);
     height: 1.4rem;
     margin-left: 12rem;
     font-family: var(--f-mono);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     color: var(--sage);
   }
   .axis__years span {
@@ -130,7 +129,7 @@ const years = Array.from({ length: endYear - 2023 + 1 }, (_, i) => 2023 + i);
   }
   .axis__label {
     color: var(--sage);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

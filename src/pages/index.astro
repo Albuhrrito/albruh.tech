@@ -11,6 +11,7 @@ import Contact from '~/components/Contact.astro';
 ---
 
 <Base jsonld>
+  <p class="pin" data-earth-pin aria-hidden="true"><strong>Los Angeles, California</strong><span data-clock></span></p>
   <Hero />
   <About />
   <Experience />
@@ -20,3 +21,36 @@ import Contact from '~/components/Contact.astro';
   <Photography />
   <Contact />
 </Base>
+
+<style>
+  /* rides on the globe: positioned every frame by the stage */
+  .pin {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    margin: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .pin[data-on] {
+    opacity: 1;
+  }
+  .pin > * {
+    display: block;
+    width: max-content;
+    translate: 0.8rem -0.9rem;
+    line-height: 1.35;
+    padding: 0 0.6rem;
+    background: color-mix(in srgb, var(--bg-4) 85%, transparent);
+  }
+  .pin strong {
+    padding-top: 0.35rem;
+  }
+  .pin span {
+    min-width: 100%;
+    padding-bottom: 0.35rem;
+    font-size: 0.9rem;
+  }
+</style>

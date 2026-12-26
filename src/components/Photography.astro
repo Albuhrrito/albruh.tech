@@ -11,13 +11,12 @@ const list = (photos as Photo[])
   .filter((p) => p.img);
 ---
 
-<section class="section photo" id="photography" aria-labelledby="photo-title">
+<section class="section photo" id="photography" data-earth="photography" aria-labelledby="photo-title">
   <div class="wrap">
-    <header class="section-head mono">
-      <span class="num">06</span><span class="name" id="photo-title">Photography</span><span class="folio">Off the clock</span>
+    <header class="section-head"><span class="name" id="photo-title">Photography</span>
     </header>
     <div class="photo__head">
-      <h2 class="display photo__title" data-split>I also take <em>pictures.</em></h2>
+      <h2 class="display photo__title" data-split>I also take pictures.</h2>
       <div class="photo__site">
         <p class="mono photo__kicker">Website I built · photograbert.com</p>
         <p>
@@ -34,8 +33,12 @@ const list = (photos as Photo[])
     </div>
   </div>
   {
-    list.length > 0 && (
-      <ol class="photo__strip" aria-label="Selected photographs">
+    list.length > 0 && (<>
+      <div class="wrap photo__bar">
+        <button class="btn" type="button" data-strip-prev aria-label="Previous photographs">←</button>
+        <button class="btn" type="button" data-strip-next aria-label="More photographs">→</button>
+      </div>
+      <ol class="photo__strip" aria-label="Selected photographs" data-strip>
         {list.map((p) => (
           <li class="photo__item">
             <figure class="plate">
@@ -51,7 +54,7 @@ const list = (photos as Photo[])
           </li>
         ))}
       </ol>
-    )
+    </>)
   }
 </section>
 
@@ -61,10 +64,12 @@ const list = (photos as Photo[])
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem 5rem;
     align-items: end;
-    margin-bottom: 3rem;
+    min-height: 46vh;
+    margin-bottom: 1.5rem;
   }
   .photo__title {
-    font-size: clamp(2.4rem, 5vw, 4.6rem);
+    font-size: clamp(2.8rem, 7vw, 6.6rem);
+    max-width: 7ch;
   }
   .photo__site {
     color: var(--cream-dim);
@@ -78,7 +83,7 @@ const list = (photos as Photo[])
   .photo__strip {
     list-style: none;
     margin: 0;
-    padding: 0 calc((100vw - var(--page)) / 2) 1rem;
+    padding: 2rem calc((100vw - var(--page)) / 2) 1.5rem;
     display: flex;
     gap: clamp(1rem, 2.5vw, 2rem);
     overflow-x: auto;
@@ -88,12 +93,26 @@ const list = (photos as Photo[])
     scrollbar-color: var(--lime) transparent;
     align-items: flex-start;
   }
+  /* a curved wall: each frame turns towards the middle of the screen (--turn, -1..1, set by effStrip) */
   .photo__item {
     flex: none;
     scroll-snap-align: start;
+    transform: perspective(1100px) rotateY(calc(var(--turn, 0) * -24deg)) translateZ(calc(var(--away, 0) * -70px));
+  }
+  .photo__bar {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+  .photo__bar .btn {
+    cursor: pointer;
+  }
+  .photo__bar .btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
   }
   .photo__item :global(.develop) {
-    height: clamp(260px, 30vw, 440px);
+    height: clamp(16rem, 30vw, 30rem);
     width: auto;
   }
   .photo__item figcaption {
@@ -104,7 +123,9 @@ const list = (photos as Photo[])
       grid-template-columns: 1fr;
     }
     .photo__item :global(.develop) {
-      height: 56vh;
+      /* one photograph per swipe, whole */
+      height: auto;
+      width: min(78vw, 46svh);
     }
   }
 </style>

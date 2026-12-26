@@ -1,36 +1,93 @@
 /* ------------------------------------------------------------------------------------------
-   Tokens. Contrast (on the lightest stop #335E42): cream 5.8:1, lime 4.9:1.
-   Sage only on #1A3526 or darker. #6F8574 is ornament only, never text.
+   Palettes. Three, all sampled from the hero photograph: the garden, the shirt (with the yellow
+   flowers) and the brick wall. Same variable names in each, so nothing else needs to know.
+   --ink, --r1, --r2, --r3, --lime, --cream double as the six inks of the 3D (see src/gl/glsl.ts);
+   the stage reads them from here. `--lime` is "the accent" whatever its hue.
    ------------------------------------------------------------------------------------------ */
+@property --bg-1 { syntax: '<color>'; inherits: true; initial-value: #335e42; }
+@property --bg-2 { syntax: '<color>'; inherits: true; initial-value: #28503a; }
+@property --bg-3 { syntax: '<color>'; inherits: true; initial-value: #1a3526; }
+@property --bg-4 { syntax: '<color>'; inherits: true; initial-value: #11241a; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #0f1f16; }
+@property --r1 { syntax: '<color>'; inherits: true; initial-value: #1e3d2b; }
+@property --r2 { syntax: '<color>'; inherits: true; initial-value: #3f6e45; }
+@property --r3 { syntax: '<color>'; inherits: true; initial-value: #7fa04f; }
+@property --cream { syntax: '<color>'; inherits: true; initial-value: #e9e3cf; }
+@property --cream-dim { syntax: '<color>'; inherits: true; initial-value: #cfc9b4; }
+@property --lime { syntax: '<color>'; inherits: true; initial-value: #c5dd6a; }
+@property --lime-hot { syntax: '<color>'; inherits: true; initial-value: #dceb8c; }
+@property --sage { syntax: '<color>'; inherits: true; initial-value: #9fb29a; }
+@property --ornament { syntax: '<color>'; inherits: true; initial-value: #6f8574; }
 :root {
   --bg-1: #335e42;
   --bg-2: #28503a;
   --bg-3: #1a3526;
   --bg-4: #11241a;
   --ink: #0f1f16;
-  --chip: #141d17;
-  --chip-line: #34443a;
+  --r1: #1e3d2b;
+  --r2: #3f6e45;
+  --r3: #7fa04f;
   --cream: #e9e3cf;
   --cream-dim: #cfc9b4;
   --lime: #c5dd6a;
   --lime-hot: #dceb8c;
   --sage: #9fb29a;
   --ornament: #6f8574;
-  --hair: rgba(169, 184, 160, 0.6);
-  --hair-soft: rgba(169, 184, 160, 0.28);
+}
+:root[data-palette='shirt'] {
+  --bg-1: #2f4b8c;
+  --bg-2: #243b70;
+  --bg-3: #172650;
+  --bg-4: #0d1734;
+  --ink: #0a1128;
+  --r1: #1b2f63;
+  --r2: #3a5ca6;
+  --r3: #8f96b8;
+  --cream: #f3ecd9;
+  --cream-dim: #cfd1dc;
+  --lime: #ffc93c;
+  --lime-hot: #ffe08a;
+  --sage: #a9b5d4;
+  --ornament: #7484b0;
+}
+:root[data-palette='brick'] {
+  --bg-1: #843c30;
+  --bg-2: #6b2f27;
+  --bg-3: #461d1a;
+  --bg-4: #2b1110;
+  --ink: #210c0c;
+  --r1: #4d1f1b;
+  --r2: #94483a;
+  --r3: #b98d9c;
+  --cream: #f6e9da;
+  --cream-dim: #dfcabd;
+  --lime: #a9c8ff;
+  --lime-hot: #cfe0ff;
+  --sage: #d0a99c;
+  --ornament: #a5736a;
+}
+html.palette-shift {
+  transition: --bg-1 0.7s ease, --bg-2 0.7s ease, --bg-3 0.7s ease, --bg-4 0.7s ease, --ink 0.7s ease, --r1 0.7s ease, --r2 0.7s ease, --r3 0.7s ease, --cream 0.7s ease, --cream-dim 0.7s ease, --lime 0.7s ease, --lime-hot 0.7s ease, --sage 0.7s ease, --ornament 0.7s ease;
+}
+
+:root {
+  --chip: color-mix(in srgb, var(--bg-4) 70%, transparent);
+  --well: color-mix(in srgb, var(--bg-4) 62%, transparent);
+  --hair: color-mix(in srgb, var(--sage) 60%, transparent);
+  --hair-soft: color-mix(in srgb, var(--sage) 28%, transparent);
 
   --f-display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
   --f-sans: 'Geist Variable', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --page: min(92vw, 1440px);
+  --page: min(92vw, max(90rem, 72vw));
   --gutter: clamp(1rem, 2.5vw, 2rem);
-  --nav-h: 64px;
+  --nav-h: 4rem;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 
-  --z-stage: 5;
+  --z-stage: -1; /* behind the page: the body has no background of its own */
   --z-over: 10;
   --z-nav: 40;
   --z-cursor: 60;
@@ -58,7 +115,11 @@
 
 html {
   color-scheme: dark;
-  background: var(--bg-4);
+  /* everything is in rem: on screens much larger than a laptop the whole page grows with them */
+  font-size: max(100%, min(0.5rem + 0.4167vw, 1.6vh));
+  background:
+    url('/gl/grain.png'),
+    radial-gradient(120% 90% at 70% 12%, var(--bg-1) 0%, var(--bg-2) 34%, var(--bg-3) 68%, var(--bg-4) 100%) fixed var(--bg-4);
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -84,10 +145,6 @@ body {
   line-height: 1.6;
   font-synthesis: none;
   overflow-x: clip;
-  background:
-    url('/gl/grain.png'),
-    radial-gradient(120% 80% at 62% 18%, var(--bg-1) 0%, var(--bg-2) 38%, var(--bg-3) 72%, var(--bg-4) 100%) fixed;
-  background-color: var(--bg-3);
 }
 
 img,
@@ -116,6 +173,11 @@ a:hover {
   outline: 2px solid var(--lime);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* headings and sections that take focus after navigation: focus moves for screen readers, no ring needed */
+[tabindex='-1']:focus-visible {
+  outline: none;
 }
 
 h1,
@@ -152,9 +214,7 @@ p {
 }
 .mono {
   font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 .lead {
@@ -170,40 +230,25 @@ p {
   color: var(--sage);
 }
 
-/* Section head: plain name first, folio as secondary text */
+/* Section head: the name, and a plain remark on the right */
 .section-head {
   display: flex;
   align-items: baseline;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
   margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
-  border-top: 1px solid var(--hair-soft);
-  padding-top: 1rem;
-}
-.section-head .num {
-  color: var(--lime);
+  border-top: 1px solid var(--hair);
+  padding-top: 0.9rem;
+  font-size: 1rem;
 }
 .section-head .name {
-  color: var(--cream);
+  font: inherit;
+  font-weight: 600;
+  color: var(--lime);
 }
 .section-head .folio {
   margin-left: auto;
   color: var(--cream-dim);
-}
-.section-head h2.name {
-  font: inherit;
-  margin: 0;
-  letter-spacing: inherit;
-  text-transform: inherit;
-}
-@media (max-width: 600px) {
-  .section-head {
-    flex-wrap: wrap;
-    row-gap: 0.35rem;
-  }
-  .section-head .folio {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
 }
 
 /* ---------- provenance + tier ---------- */
@@ -212,9 +257,7 @@ p {
   align-items: center;
   gap: 0.5em;
   font-family: var(--f-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.76rem;
   color: var(--cream-dim);
 }
 .tag::before {
@@ -234,8 +277,7 @@ p {
   align-items: center;
   gap: 0.6em;
   font-family: var(--f-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: 0.8rem;
   color: var(--cream);
 }
 .tier i {
@@ -287,13 +329,11 @@ p {
   gap: 0.4rem 1.2rem;
   margin-top: 1rem;
   font-family: var(--f-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.76rem;
   color: var(--cream-dim);
 }
 
-/* GL slots: DOM poster underneath, live canvas draws on top when html.gl-live */
+/* GL slots: windows onto the canvas behind the page. The poster covers for it until the slot is live. */
 .slot {
   position: relative;
   width: 100%;
@@ -307,6 +347,13 @@ p {
   image-rendering: pixelated;
   transition: opacity 0.6s var(--ease-out);
 }
+/* the posters and 1-bit twins are inked in the default palette; one SVG filter re-inks them (Palettes.astro) */
+:root[data-palette='shirt'] :is(.slot__poster, .develop__twin) {
+  filter: url('#ink-shirt');
+}
+:root[data-palette='brick'] :is(.slot__poster, .develop__twin) {
+  filter: url('#ink-brick');
+}
 html.gl-live .slot[data-live] .slot__poster {
   opacity: 0;
 }
@@ -316,16 +363,15 @@ html.gl-live .slot[data-live] .slot__poster {
   display: inline-flex;
   align-items: center;
   gap: 0.7em;
-  padding: 0.85em 1.4em;
+  padding: 0.75em 1.35em;
   border: 1px solid var(--hair);
   border-radius: 999px;
-  font-family: var(--f-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--f-sans);
+  font-weight: 500;
+  font-size: 0.95rem;
   text-decoration: none;
   color: var(--cream);
-  background: rgba(17, 36, 26, 0.35);
+  background: var(--well);
   transition:
     background 0.3s,
     color 0.3s,
@@ -362,13 +408,12 @@ a:focus-visible .arrow {
 }
 .chips li {
   font-family: var(--f-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  padding: 0.35em 0.75em;
+  font-size: 0.76rem;
+  padding: 0.3em 0.75em;
   border: 1px solid var(--hair-soft);
   border-radius: 999px;
   color: var(--cream-dim);
-  background: rgba(17, 36, 26, 0.4);
+  background: var(--well);
 }
 
 /* ---------- develop-on-reading-line images (1-bit twin over colour) ---------- */
@@ -390,7 +435,7 @@ a:focus-visible .arrow {
   mask-image: radial-gradient(circle at var(--dx, 50%) var(--dy, 50%), transparent var(--dr, 0%), #000 calc(var(--dr, 0%) + 0.5%));
 }
 .develop.is-developed .develop__twin {
-  --dr: 150%;
+  display: none;
 }
 html.motion-off .develop .develop__twin,
 html:not(.js) .develop .develop__twin {
@@ -461,6 +506,16 @@ html.js:not(.motion-off) main.is-entering {
   pointer-events: none;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+/* ---------- tilt: a card leans towards the pointer (set by effTilt) ---------- */
+.tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ease-out);
+  will-change: transform;
+}
+.tilt.is-tilting {
+  transition-duration: 0.12s;
 }
 
 @media (prefers-reduced-motion: reduce) {

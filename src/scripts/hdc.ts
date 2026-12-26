@@ -1,7 +1,7 @@
 /* Hyperdimensional computing, for real: random binary hypervectors, a majority-vote bundle,
    deliberate damage, and Hamming similarity. Works from buttons and a slider (keyboard friendly). */
 
-const NAMES = ['A', 'B', 'C', 'D', 'E', 'F'];
+const NAMES = ['Cat', 'Piano', 'Ocean', 'Lemon', 'Train', 'Moon']; // the first MEMBERS are stored
 const MEMBERS = 3;
 
 function mulberry32(seed: number) {
@@ -57,11 +57,17 @@ export function initHdc(root: HTMLElement): () => void {
       ...NAMES.map((n, i) => {
         const li = document.createElement('li');
         li.className = i < MEMBERS ? 'is-member' : 'is-stranger';
-        li.innerHTML = `<span class="mono hdc__name">${n}<small>${i < MEMBERS ? 'in bundle' : 'stranger'}</small></span><span class="hdc__bar"><i></i><b class="hdc__chance" aria-hidden="true"></b></span><span class="mono hdc__val">0%</span>`;
+        li.innerHTML = `<span class="mono hdc__name">${n}<small>${i < MEMBERS ? 'stored' : 'never stored'}</small></span><span class="hdc__bar"><i></i><b class="hdc__chance" aria-hidden="true"></b></span><span class="mono hdc__val">0%</span>`;
         return li;
       }),
     );
     render();
+  };
+
+  const ink = (name: string): number[] => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const h = v.match(/^#([0-9a-f]{6})$/i);
+    return h ? [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)) : (v.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
   };
 
   const render = () => {
@@ -80,9 +86,10 @@ export function initHdc(root: HTMLElement): () => void {
     canvas.width = side;
     canvas.height = side;
     const img = ctx.createImageData(side, side);
+    const hit = ink('--lime'), on = ink('--cream'), off = ink('--ink');
     for (let i = 0; i < D; i++) {
       const o = i * 4;
-      const c = flipped[i] ? [197, 221, 106] : damaged[i] ? [233, 227, 207] : [15, 31, 22];
+      const c = flipped[i] ? hit : damaged[i] ? on : off;
       img.data[o] = c[0];
       img.data[o + 1] = c[1];
       img.data[o + 2] = c[2];
@@ -106,16 +113,23 @@ export function initHdc(root: HTMLElement): () => void {
     const recalled = ranked.slice(0, MEMBERS).every((r) => r.i < MEMBERS);
     const minMember = Math.min(...sims.slice(0, MEMBERS));
     const maxStranger = Math.max(...sims.slice(MEMBERS));
-    const sigma = 0.5 / Math.sqrt(D);
-    const gap = (minMember - maxStranger) / sigma;
+    const worst = NAMES[sims.indexOf(minMember)];
+    const intruder = NAMES[sims.indexOf(maxStranger, MEMBERS)];
+    const p = (s: number) => `${Math.round(s * 100)}%`;
     lis.forEach((li, i) => li.toggleAttribute('data-recalled', ranked.slice(0, MEMBERS).some((r) => r.i === i)));
     verdict.textContent = recalled
-      ? `Recall holds. The weakest member still beats the best stranger by ${gap.toFixed(1)} standard deviations of chance.`
-      : `Recall fails. At D = ${D.toLocaleString('en-US')} a stranger now scores as high as a member: chance alone swings each score by about ±${(sigma * 100).toFixed(1)} points.`;
+      ? `It still remembers all three. Even the weakest, ${worst.toLowerCase()} at ${p(minMember)}, beats the best wrong answer, ${intruder.toLowerCase()} at ${p(maxStranger)}.`
+      : `It got confused. ${intruder} was never stored, but it now matches as well as ${worst.toLowerCase()} does.${D < 1000 ? ' With only 100 bits, luck matters too much. Try 10,000.' : ''}`;
     root.toggleAttribute('data-failed', !recalled);
   };
 
-  slider.addEventListener('input', render, { signal });
+  slider.addEventListener('input', () => {
+    render();
+    // the globe behind the demo takes the same damage
+    dispatchEvent(new CustomEvent('albruh:damage', { detail: Number(slider.value) / 100 }));
+  }, { signal });
+  // repaint when the palette has finished changing
+  addEventListener('albruh:palette', () => setTimeout(() => { if (!signal.aborted) render(); }, 760), { signal });
   dimBtns.forEach((b) =>
     b.addEventListener('click', () => {
       D = Number(b.dataset.dim);

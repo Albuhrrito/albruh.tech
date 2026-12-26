@@ -1,11 +1,11 @@
 export const SITE = {
   name: 'Albert Youssef',
-  role: 'AI Software Engineer',
-  place: 'Irvine, California',
+  role: 'Applied AI Engineer',
+  place: 'Los Angeles, California',
   url: 'https://albruh.tech',
   email: 'albertm.youssef@gmail.com',
   description:
-    'Albert Youssef is an AI software engineer in Irvine, California. He builds LLM pipelines, multi-agent systems and AI developer tools.',
+    'Albert Youssef is an applied AI engineer in Los Angeles, building LLM pipelines, multi-agent systems and the tools teams use to put them to work.',
   resume: '/AlbertYoussefResume.pdf',
   photography: 'https://photograbert.com',
 };

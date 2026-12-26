@@ -5,4 +5,4 @@ place: Irvine, CA
 kind: work
 start: "2025-01"
 end: "2026-01"
-summary: Led AI development as a founding engineer on a platform where you describe a game in plain English and a team of AI agents builds a complete, playable 2D or 3D Godot game.
+summary: Led AI development as a founding engineer. I designed the agents that turn a plain-English description into a complete, playable 2D or 3D Godot game, and built the React and Node.js app around them, with live previews in the browser and changes made by chat.

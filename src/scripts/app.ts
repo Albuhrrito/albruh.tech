@@ -64,7 +64,7 @@ function bootStage() {
 
 /* ---------------------------------------------------------------- per-page effects */
 function scrollToTarget(el: Element) {
-  if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -72 });
+  if (lenis) lenis.scrollTo(el as HTMLElement); // Lenis honours scroll-padding-top, which already clears the nav
   else el.scrollIntoView({ behavior: motionOff() ? 'auto' : 'smooth', block: 'start' });
   const f = el as HTMLElement;
   if (!f.hasAttribute('tabindex')) f.setAttribute('tabindex', '-1');
@@ -195,21 +195,16 @@ function effTracks(signal: AbortSignal) {
   update();
 }
 
-/* Reading progress: the hairline under the nav, plus a small "03 Work 42%" readout once past the hero. */
+/* Reading progress: the hairline under the nav, the "Work 42%" readout, and the current link in the nav. */
 function effProgress(signal: AbortSignal) {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   const meta = document.querySelector<HTMLElement>('[data-scrollmeta]');
-  const num = meta?.querySelector<HTMLElement>('[data-sm-num]');
   const name = meta?.querySelector<HTMLElement>('[data-sm-name]');
   const pct = meta?.querySelector<HTMLElement>('[data-sm-pct]');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav__links a'));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'))
-    .map((el) => {
-      const head = el.querySelector('.section-head');
-      const n = head?.querySelector('.num')?.textContent?.trim();
-      const label = head?.querySelector('.name')?.textContent?.trim();
-      return n && label ? { el, n, label } : null;
-    })
-    .filter((x): x is { el: HTMLElement; n: string; label: string } => !!x);
+    .map((el) => ({ el, label: el.querySelector('.section-head .name')?.textContent?.trim() ?? '' }))
+    .filter((x) => x.label);
   let raf = 0;
   let last = '';
   const update = () => {
@@ -218,14 +213,18 @@ function effProgress(signal: AbortSignal) {
     const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
     nav?.style.setProperty('--sp', p.toFixed(4));
     if (!meta) return;
-    let cur: { n: string; label: string } | null = null;
+    let cur: { el: HTMLElement; label: string } | null = null;
     for (const s of sections) if (s.el.getBoundingClientRect().top <= innerHeight * 0.45) cur = s;
     meta.classList.toggle('is-on', !!cur && p < 0.995);
-    const key = `${cur?.n}|${Math.round(p * 100)}`;
+    const key = `${cur?.label}|${Math.round(p * 100)}`;
     if (key === last) return;
     last = key;
-    if (cur && num && name) { num.textContent = cur.n; name.textContent = cur.label; }
+    if (cur && name) name.textContent = cur.label;
     if (pct) pct.textContent = `${Math.round(p * 100)}%`;
+    for (const a of links) {
+      if (cur && a.hash === `#${cur.el.id}` && location.pathname === '/') a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
   };
   const on = () => { if (!raf) raf = requestAnimationFrame(update); };
   addEventListener('scroll', on, { passive: true, signal });
@@ -234,12 +233,113 @@ function effProgress(signal: AbortSignal) {
   update();
 }
 
+/* Palette switch. The variables live in global.css; the stage and the HDC plate listen for the event. */
+function effPalette(signal: AbortSignal) {
+  const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('[data-palette-input]'));
+  const cur = root.dataset.palette ?? 'garden';
+  const tint = () => {
+    const m = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (m) m.content = getComputedStyle(root).getPropertyValue('--bg-3').trim();
+  };
+  tint();
+  inputs.forEach((i) => {
+    i.checked = i.value === cur;
+    i.addEventListener('change', () => {
+      if (!i.checked) return;
+      if (!motionOff()) root.classList.add('palette-shift');
+      if (i.value === 'garden') delete root.dataset.palette;
+      else root.dataset.palette = i.value;
+      try { localStorage.setItem('palette', i.value); } catch {}
+      dispatchEvent(new Event('albruh:palette'));
+      setTimeout(() => { root.classList.remove('palette-shift'); tint(); }, 750);
+    }, { signal });
+  });
+}
+
+/* iOS hands out tilt readings only after a tap and a prompt, so ask from a button; elsewhere they just arrive. */
+function effTiltPermission(signal: AbortSignal) {
+  const ask = document.querySelector<HTMLButtonElement>('[data-tilt-ask]');
+  const api = (window as any).DeviceOrientationEvent as { requestPermission?: () => Promise<string> } | undefined;
+  if (!ask || !matchMedia('(pointer: coarse)').matches || typeof api?.requestPermission !== 'function' || root.classList.contains('has-tilt')) return;
+  ask.hidden = false;
+  ask.addEventListener('click', () => {
+    api.requestPermission!().catch(() => 'denied').then(() => { ask.hidden = true; });
+  }, { signal });
+}
+
+/* Cards lean towards the pointer. */
+function effTilt(signal: AbortSignal) {
+  if (!canHover()) return;
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+    const area = el.parentElement!;
+    area.addEventListener('pointermove', (e) => {
+      const r = area.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = Math.min(0.5, (e.clientY - r.top) / r.height - 0.5);
+      el.classList.add('is-tilting');
+      el.style.setProperty('--ry', `${(x * 11).toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
+    }, { signal });
+    area.addEventListener('pointerleave', () => {
+      el.classList.remove('is-tilting');
+      el.style.removeProperty('--ry');
+      el.style.removeProperty('--rx');
+    }, { signal });
+  });
+}
+
+/* The photo strip: previous / next buttons, and frames that turn towards the middle of the screen. */
+function effStrip(signal: AbortSignal) {
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  if (!strip) return;
+  const items = Array.from(strip.children) as HTMLElement[];
+  const prev = document.querySelector<HTMLButtonElement>('[data-strip-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-strip-next]');
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const max = strip.scrollWidth - strip.clientWidth;
+    if (prev) prev.disabled = strip.scrollLeft < 4;
+    if (next) next.disabled = strip.scrollLeft > max - 4;
+    const flat = motionOff();
+    // offsets, not rects: a rect would include the turn we are about to set
+    const pos = items.map((it) => (it.offsetLeft + it.offsetWidth / 2 - strip.offsetLeft - strip.scrollLeft) / strip.clientWidth * 2 - 1);
+    items.forEach((it, i) => {
+      const t = flat ? 0 : Math.max(-1.3, Math.min(1.3, pos[i]));
+      it.style.setProperty('--turn', t.toFixed(3));
+      it.style.setProperty('--away', Math.abs(t).toFixed(3));
+    });
+  };
+  const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+  const go = (d: number) => strip.scrollBy({ left: d * strip.clientWidth * 0.7, behavior: motionOff() ? 'auto' : 'smooth' });
+  prev?.addEventListener('click', () => go(-1), { signal });
+  next?.addEventListener('click', () => go(1), { signal });
+  strip.addEventListener('scroll', on, { passive: true, signal });
+  addEventListener('resize', on, { passive: true, signal });
+  update();
+}
+
+/* What time it is where I am. */
+function effClock(signal: AbortSignal) {
+  const time = document.querySelector<HTMLElement>('[data-local-time]');
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  if (!time && !clock) return;
+  const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+  const tick = () => {
+    const t = fmt.format(new Date());
+    if (time) time.textContent = `It's ${t} in Irvine.`;
+    if (clock) clock.textContent = t;
+  };
+  tick();
+  const id = setInterval(tick, 15000);
+  signal.addEventListener('abort', () => clearInterval(id));
+}
+
 /* Work cabinet: scroll picks the active entry; hover and focus preview one. */
 function effCabinet(signal: AbortSignal) {
   const cab = document.querySelector<HTMLElement>('[data-cabinet]');
   if (!cab) return;
   const items = Array.from(cab.querySelectorAll<HTMLElement>('[data-cab-item]'));
-  const slot = cab.querySelector<HTMLElement>('[data-gl="specimen"]');
+  const slot = cab.querySelector<HTMLElement>('.cab__slot');
   const poster = slot?.querySelector<HTMLImageElement>('.slot__poster');
   const detail = cab.querySelector<HTMLElement>('[data-cab-detail]');
   const track = cab.querySelector<HTMLElement>('[data-cab-track]');
@@ -337,6 +437,7 @@ function effMotionToggle(signal: AbortSignal) {
           // start the effects that were skipped while motion was off
           effDevelop(ac.signal);
           effMagnetic(ac.signal);
+          effTilt(ac.signal);
           effScramble(ac.signal);
         }
       }
@@ -359,9 +460,14 @@ function mount() {
   effProgress(signal);
   effReveal(signal);
   effCabinet(signal);
+  effPalette(signal);
+  effTiltPermission(signal);
+  effStrip(signal);
+  effClock(signal);
   if (!motionOff()) {
     effDevelop(signal);
     effMagnetic(signal);
+    effTilt(signal);
     effSplit(signal);
     effScramble(signal);
   }
@@ -389,8 +495,9 @@ if (!window.__albruhApp) {
   });
   document.addEventListener('astro:before-swap', (e: any) => {
     // keep state classes (js, motion-off, can-gl, gl-live, lenis) across the swap
-    const keep = ['js', 'motion-off', 'motion-forced', 'can-gl', 'gl-live', 'lenis', 'lenis-smooth'];
+    const keep = ['js', 'motion-off', 'motion-forced', 'can-gl', 'gl-live', 'lenis', 'lenis-smooth', 'has-tilt'];
     for (const c of keep) if (root.classList.contains(c)) e.newDocument.documentElement.classList.add(c);
+    if (root.dataset.palette) e.newDocument.documentElement.dataset.palette = root.dataset.palette;
     closeMenu();
     lenis?.stop();
     stage?.beforeSwap();

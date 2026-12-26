@@ -4,19 +4,18 @@ import Develop from './Develop.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<section class="section projects" id="projects" aria-labelledby="projects-title">
+<section class="section projects" id="projects" data-earth="projects" aria-labelledby="projects-title">
   <div class="wrap">
-    <header class="section-head mono">
-      <span class="num">05</span><h2 class="name" id="projects-title">Projects</h2><span class="folio">Startup, personal and team work</span>
+    <header class="section-head"><h2 class="name" id="projects-title">Projects</h2><span class="folio">Startup, personal and team work</span>
     </header>
-    <p class="display projects__intro" data-split>These ones I can <em>actually show you.</em></p>
-    <ol class="projects__grid">
+    <p class="display projects__intro" data-split>These ones I can actually show you.</p>
+    <ol class="projects__grid" data-earth="cards">
       {
         projects.map((p, i) => (
           <li class:list={['pcard', i < 2 && 'pcard--wide']} data-reveal>
             <a href={`/projects/${p.id}/`} class="pcard__link">
               <figure class="plate pcard__plate">
-                <div class="plate__frame">
+                <div class:list={['plate__frame', p.data.cover && 'tilt']} data-tilt={p.data.cover ? '' : undefined}>
                   {p.data.cover ? (
                     <Develop src={p.data.cover.src} alt={p.data.cover.alt} sizes="(min-width: 981px) 45vw, 92vw" ratio="16 / 10" />
                   ) : (
@@ -34,7 +33,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
               <div class="pcard__text">
                 <p class="mono pcard__kicker">{p.data.kicker}</p>
                 <h3 class="display pcard__title">
-                  {p.data.title} <span class="arrow" aria-hidden="true">→</span>
+                  {p.data.title}
                 </h3>
                 <p class="pcard__sum">{p.data.summary}</p>
                 <ul class="chips">{p.data.stack.slice(0, 6).map((s) => <li>{s}</li>)}</ul>
@@ -49,7 +48,9 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
 <style>
   .projects__intro {
-    font-size: clamp(2rem, 4.4vw, 4rem);
+    font-size: clamp(2.4rem, 5.6vw, 5.2rem);
+    max-width: 11ch;
+    min-height: 38vh;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
   .projects__grid {
@@ -68,14 +69,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   }
   .pcard__slot {
     aspect-ratio: 16 / 10;
-    background: rgba(17, 36, 26, 0.45);
-  }
-  .pcard__plate :global(.develop) {
-    transition: transform 0.8s var(--ease-out);
-  }
-  .pcard__link:hover :global(.develop),
-  .pcard__link:focus-visible :global(.develop) {
-    transform: scale(1.015);
+    box-shadow: inset 0 0 0 1px var(--hair-soft);
   }
   .pcard__link:hover :global(.develop__twin),
   .pcard__link:focus-visible :global(.develop__twin) {

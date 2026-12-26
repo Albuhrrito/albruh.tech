@@ -44,21 +44,18 @@ def main():
     W, H = 1200, 630
     og = gradient(W, H).convert("RGBA")
     poster = Image.open(PUB / "gl" / "poster-320.png").convert("RGBA")
-    scale = 2
-    poster = poster.resize((poster.width * scale, poster.height * scale), Image.NEAREST)
-    og.alpha_composite(poster, (W - poster.width - 40, H - poster.height + 40))
+    globe = Image.open(PUB / "gl" / "poster-earth.png").convert("RGBA").resize((660, 660), Image.LANCZOS)
+    og.alpha_composite(globe.crop((0, 15, 660, 645)), (W - 640, 0))
+    poster = poster.resize((640, 800), Image.NEAREST)
+    og.alpha_composite(poster.crop((0, 40, 640, 670)), (W - 630, 0))
     d = ImageDraw.Draw(og)
     cream, lime = (233, 227, 207, 255), (197, 221, 106, 255)
-    d.text((64, 70), "ALBERT YOUSSEF  ·  AI SOFTWARE ENGINEER", font=font("consola.ttf", 20), fill=lime)
-    serif, serif_i = font("georgia.ttf", 64), font("georgiai.ttf", 64)
-    lines = [("Albert Youssef builds", serif), ("AI software that turns", serif), ("plain English into", serif)]
-    y = 140
-    for text, f in lines:
-        d.text((64, y), text, font=f, fill=cream)
-        y += 76
-    d.text((64, y), "working", font=serif_i, fill=cream)
-    d.text((64 + d.textlength("working", font=serif_i), y), " code.", font=serif, fill=cream)
-    d.text((64, H - 70), "albruh.tech", font=font("consola.ttf", 22), fill=cream)
+    d.text((64, 70), "albruh.tech", font=font("arialbd.ttf", 24), fill=lime)
+    serif = font("georgia.ttf", 54)
+    y = 150
+    for text in ("Albert Youssef", "builds AI with", "the people who", "have to use it."):
+        d.text((64, y), text, font=serif, fill=cream)
+        y += 68
     clean(og.convert("RGB"), PUB / "og" / "home.png", optimize=True)
 
     # favicons: the nav mark (lime square, cream offset) on deep green

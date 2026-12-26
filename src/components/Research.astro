@@ -6,12 +6,11 @@ const { standalone = false } = Astro.props;
 const H = standalone ? 'h1' : 'h2';
 ---
 
-<section class="section research" id="research" aria-labelledby="research-title">
+<section class="section research" id="research" data-earth={standalone ? undefined : 'research'} aria-labelledby="research-title">
   <div class="wrap">
     {
       !standalone && (
-        <header class="section-head mono">
-          <span class="num">04</span>
+        <header class="section-head">
           <span class="name">Research</span>
           <span class="folio">BIASLab · UC Irvine</span>
         </header>
@@ -20,19 +19,28 @@ const H = standalone ? 'h1' : 'h2';
     <div class="research__grid">
       <div class="research__text">
         <H id="research-title" class="display research__title" data-split>
-          Brain-inspired memory you can <em>damage</em> and still read.
+          Computer memory you can wreck, and it still remembers.
         </H>
-        <p class="mono research__meta">Undergraduate AI/ML Researcher · Bio-Inspired Architecture and Systems Laboratory · Advisor Prof. Mohsen Imani · Sep 2025 – present</p>
         <p class="lead">
-          Hyperdimensional computing stores information in very long random bit vectors, thousands of bits each. You combine
-          memories with a bitwise majority vote and recall them by checking similarity. Since everything is spread across all
-          the bits, you can wreck a big chunk of a vector and still tell what's in it, which is why it runs well on small,
-          low-power chips. Try it with the demo.
+          You can still read a word with a few smudged letters. Most computer files aren't that forgiving: damage a few bits
+          in the wrong place and the whole thing won't open. I research a kind of memory that holds up more like the word does.
         </p>
+        <h3 class="research__label">How it works</h3>
+        <ol class="research__steps">
+          <li><strong>Turn each thing into a long random pattern.</strong> "Cat" becomes 10,000 ones and zeros.</li>
+          <li><strong>Blend a few patterns into one.</strong> Every bit takes a majority vote, so each memory ends up spread across the whole thing.</li>
+          <li><strong>Ask what's in there.</strong> A stored pattern matches the blend about 75% of the time. A stranger matches about 50%, a coin flip.</li>
+        </ol>
+        <p>
+          Since no single bit matters much, you can destroy a big chunk and still get the right answer. That makes it a good
+          fit for small, low-power chips that have to think fast. Wreck one yourself with the slider.
+        </p>
+        <h3 class="research__label">What I do</h3>
         <p class="muted">
-          At BIASLab I work on VISTA and EVANCLIP, which bring HDC to energy-efficient hardware for real-time systems. I build
-          and test models meant for edge and embedded devices, and I work with the grad students on getting HDC pipelines to
-          run faster in hardware.
+          The field is called hyperdimensional computing. I'm an undergraduate AI/ML researcher in Prof. Mohsen Imani's lab,
+          BIASLab, and I've been there since September 2025. I work on two projects, VISTA and EVANCLIP, that bring it to
+          real-time AI on small devices. I build and test the models, and work with the grad students to make them run faster
+          in hardware.
         </p>
       </div>
 
@@ -42,22 +50,23 @@ const H = standalone ? 'h1' : 'h2';
             <canvas data-hdc-plate class="hdc__plate" width="100" height="100" aria-hidden="true"></canvas>
           </div>
           <figcaption>
-            <span class="tag">Measured · computed live in your browser</span>
-            <span>The bundle of A, B and C · damaged bits in lime</span>
+            <span class="tag">Computed live in your browser</span>
+            <span>Three memories blended into one. Each square is a bit, and the bright ones are damaged. The globe takes the same damage.</span>
           </figcaption>
         </figure>
         <div class="hdc__controls">
-          <div class="hdc__dims" role="group" aria-label="Vector length">
-            <button type="button" class="btn" data-dim="10000" aria-pressed="true">D = 10,000</button>
-            <button type="button" class="btn" data-dim="100" aria-pressed="false">D = 100</button>
+          <div class="hdc__dims" role="group" aria-label="Memory size">
+            <button type="button" class="btn" data-dim="10000" aria-pressed="true">10,000 bits</button>
+            <button type="button" class="btn" data-dim="100" aria-pressed="false">100 bits</button>
           </div>
           <label class="hdc__range">
-            <span class="mono">Scratch out <output data-hdc-pct>0%</output> of the bundle's bits</span>
+            <span class="mono">Wreck <output data-hdc-pct>0%</output> of the memory</span>
             <input type="range" min="0" max="50" step="1" value="0" data-hdc-damage />
           </label>
-          <ol class="hdc__bars" data-hdc-bars aria-label="Similarity of the damaged bundle to six memories"></ol>
+          <p class="hdc__ask">How well does each one match? The thin line is 50%, a coin flip.</p>
+          <ol class="hdc__bars" data-hdc-bars aria-label="How well six patterns match the damaged memory"></ol>
           <p class="hdc__verdict" data-hdc-verdict aria-live="polite"></p>
-          <button type="button" class="hdc__reseed mono" data-hdc-reseed>Draw new random memories</button>
+          <button type="button" class="hdc__reseed mono" data-hdc-reseed>Try new random patterns</button>
         </div>
       </div>
     </div>
@@ -77,9 +86,29 @@ const H = standalone ? 'h1' : 'h2';
     max-width: 14ch;
     margin-bottom: 1.2rem;
   }
-  .research__meta {
+  .research__label {
+    font-weight: 600;
     color: var(--lime);
-    margin-bottom: 1.6rem;
+    margin: 1.8rem 0 0.7rem;
+  }
+  .research__steps {
+    margin: 0 0 1.2rem;
+    padding-left: 1.3em;
+    display: grid;
+    gap: 0.7rem;
+    max-width: 58ch;
+    color: var(--cream-dim);
+  }
+  .research__steps strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+  .research__steps ::marker {
+    color: var(--lime);
+  }
+  .hdc__ask {
+    margin: 0;
+    color: var(--cream-dim);
   }
   .research__text .lead {
     margin-bottom: 1.2rem;
@@ -89,7 +118,7 @@ const H = standalone ? 'h1' : 'h2';
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 1.6rem;
     padding: 1.4rem;
-    background: rgba(17, 36, 26, 0.6);
+    background: var(--well);
     border: 1px solid var(--hair-soft);
   }
   .hdc__plate {
@@ -151,12 +180,12 @@ const H = standalone ? 'h1' : 'h2';
   }
   .hdc__bars :global(.hdc__name small) {
     color: var(--sage);
-    font-size: 0.56rem;
+    font-size: 0.68rem;
   }
   .hdc__bars :global(.hdc__bar) {
     position: relative;
     height: 10px;
-    background: rgba(15, 31, 22, 0.8);
+    background: var(--well);
     box-shadow: inset 0 0 0 1px var(--hair-soft);
   }
   .hdc__bars :global(.hdc__bar i) {
@@ -192,7 +221,7 @@ const H = standalone ? 'h1' : 'h2';
     justify-self: start;
     background: none;
     border: 0;
-    padding: 0;
+    padding: 0.5rem 0;
     color: var(--cream-dim);
     text-decoration: underline;
     text-underline-offset: 0.3em;
@@ -204,7 +233,7 @@ const H = standalone ? 'h1' : 'h2';
       grid-template-columns: 1fr;
     }
     .hdc__fig {
-      max-width: 340px;
+      max-width: 22rem;
     }
   }
 </style>

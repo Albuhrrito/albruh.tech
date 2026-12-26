@@ -5,5 +5,5 @@ place: Irvine, CA
 kind: work
 start: "2026-01"
 end: null
-summary: I build AI tooling for Unreal Engine 5 and the full-stack pipelines behind it (Python, FastAPI, LLMs, dashboards), so a written prompt turns into gameplay logic or a working prototype.
+summary: I build LLM pipelines, FastAPI services, dashboards and Unreal Engine 5 tools that turn a written prompt into a working simulation. Manual setup and scene building dropped by about 60%, repetitive engineering by about 50%, and prototypes iterate roughly 3x faster.
 funded: true

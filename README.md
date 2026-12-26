@@ -8,8 +8,10 @@ npm run dev        # http://localhost:4321
 npm run build      # astro check + build + policy check over dist/
 ```
 
-- `src/gl/`: the stage (persistent canvas), the portrait relief shader and the procedural specimens.
+- `src/gl/`: the stage (one persistent canvas behind the page), the portrait relief, the relief Earth (`earth.ts`: a pose per section, picked with `data-earth`) and the procedural specimens.
+- Palettes: three blocks of variables at the top of `src/styles/global.css`. The 3D reads the same variables.
 - `src/content/`: work entries, projects and experience as strict content collections.
+- `scripts/earth/`: offline Earth and Moon textures from NASA rasters.
 - `scripts/bust/`: offline portrait pipeline (matte, depth, textures, posters). Inputs live outside the repo.
 - `tools/`: capture ingest, poster rendering, the committed policy check and the local-only gate.
 

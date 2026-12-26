@@ -9,6 +9,7 @@ import serifItalicUrl from '@fontsource/instrument-serif/files/instrument-serif-
 import { ClientRouter } from 'astro:transitions';
 import Nav from '~/components/Nav.astro';
 import Footer from '~/components/Footer.astro';
+import Palettes from '~/components/Palettes.astro';
 import { SITE, SOCIALS } from '~/data/site';
 
 interface Props {
@@ -17,8 +18,10 @@ interface Props {
   noindex?: boolean;
   canonical?: boolean;
   jsonld?: boolean;
+  /** backdrop pose for the whole page; the home page sets one per section instead */
+  earth?: string;
 }
-const { title, description = SITE.description, noindex = false, canonical = true, jsonld = false } = Astro.props;
+const { title, description = SITE.description, noindex = false, canonical = true, jsonld = false, earth } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.role}`;
 const url = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = new URL('/og/home.png', Astro.site).toString();
@@ -26,11 +29,11 @@ const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: SITE.name,
-  jobTitle: SITE.role,
+  jobTitle: 'AI Software Engineer',
   url: SITE.url,
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of California, Irvine' },
   knowsLanguage: ['English', 'Arabic'],
-  address: { '@type': 'PostalAddress', addressLocality: 'Irvine', addressRegion: 'CA', addressCountry: 'US' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Los Angeles', addressRegion: 'CA', addressCountry: 'US' },
   sameAs: SOCIALS.map((s) => s.href),
 };
 ---
@@ -65,6 +68,7 @@ const person = {
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
+        try { var pal = localStorage.getItem('palette'); if (pal === 'shirt' || pal === 'brick') d.dataset.palette = pal; } catch (e) {}
         var m = null;
         try { m = localStorage.getItem('motion'); } catch (e) {}
         if (m === 'off' || (m !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('motion-off');
@@ -77,8 +81,9 @@ const person = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <Palettes />
     <Nav />
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" data-earth={earth}>
       <slot />
     </main>
     <Footer />
